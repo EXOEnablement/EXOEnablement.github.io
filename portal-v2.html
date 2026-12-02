@@ -474,7 +474,7 @@ async function sbSignIn(){
     const profs = await sbFetch("profiles?select=*&id=eq." + data.user.id);
     if (!profs || !profs.length) throw new Error("No portal profile for this login yet — ask the coach to set one up.");
     const prof = toCamel(profs[0]);
-    await loadData();
+    await loadData(); mergeRatings();
     if (prof.role === "coach"){ session = { role:"coach", personId:null, teamId:null, name: prof.displayName }; renderCoach(); }
     else if (prof.role === "manager"){ session = { role:"manager", personId:null, teamId: prof.teamId, name: prof.displayName }; gateOrGo("manager", renderManager); }
     else { const me = db.people.find(function(p){ return p.userId === prof.id; }); if (!me) throw new Error("No person record linked to this login yet."); session = { role:"sdr", personId: me.id, teamId: null, name: prof.displayName }; gateOrGo("sdr:" + me.id, renderSDR); }
