@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EXO Portal — Coach · Manager · SDR</title>
+<meta name="description" content="The EXO Enablement portal: three role-separated spaces — coach, SDR manager and SDR — for onboarding journeys, coaching, artefacts and stage gates.">
+<meta name="robots" content="noindex">
+<style>
+  :root { --bg:#140109; --panel:#2A0208; --panel2:#20030B; --burgundy:#5A0A13; --gold:#BFA25E; --white:#FFFFFF; --muted:#D8CFC8; --line: rgba(191,162,94,.28); }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--white); font-family: Georgia, 'Times New Roman', serif; line-height:1.55; }
+  .wrap { max-width: 1080px; margin:0 auto; padding: 30px 20px 64px; }
+  header.pagehead { text-align:center; margin-bottom: 6px; }
+  h1 { font-size: 30px; font-weight: normal; margin: 10px 0 6px; }
+  h1 span, h2 span { color: var(--gold); }
+  .lede { color: var(--muted); max-width: 720px; margin: 0 auto; font-size: 16px; }
+  h2 { font-weight: normal; color: var(--gold); font-size: 22px; margin-bottom: 8px; }
+  h3 { font-weight: normal; color: var(--white); font-size: 18px; margin-bottom: 6px; }
+  nav.tabs { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin: 22px 0 8px; }
+  nav.tabs button { background:transparent; border:1px solid var(--burgundy); color:var(--muted); padding:9px 15px; font-family:inherit; font-size:15px; cursor:pointer; }
+  nav.tabs button.active { border-color:var(--gold); color:var(--gold); }
+  section.view { display:none; margin-top: 16px; }
+  section.view.active { display:block; }
+  .card { border:1px solid var(--burgundy); background:var(--panel); padding:18px; margin-bottom:16px; }
+  .card p, .card li, label { color:var(--muted); font-size:15px; }
+  .grid { display:flex; flex-wrap:wrap; gap:16px; }
+  .grid .card { flex:1 1 300px; }
+  .stat b { display:block; color:var(--gold); font-size:30px; font-weight:normal; }
+  input, select, textarea { width:100%; background:var(--bg); border:1px solid var(--burgundy); color:var(--white); padding:9px; font-family:inherit; font-size:15px; margin:5px 0 12px; }
+  button.action { background:transparent; border:1px solid var(--gold); color:var(--gold); padding:10px 20px; font-family:inherit; font-size:15px; cursor:pointer; }
+  button.action:hover { background:var(--gold); color:var(--bg); }
+  button.small { padding:4px 10px; font-size:13px; }
+  button.quiet { border-color:var(--burgundy); color:var(--muted); }
+  .tag { display:inline-block; border:1px solid var(--gold); color:var(--gold); padding:1px 8px; font-size:12px; margin-left:8px; vertical-align: middle; }
+  .tag.private { border-color:#888; color:#bbb; }
+  .tag.retry { border-color:#c96a5e; color:#e8a49b; }
+  ul.clean { list-style:none; } ul.clean li { padding:8px 0; border-bottom:1px solid var(--burgundy); }
+  .bar { height:10px; background:var(--bg); border:1px solid var(--burgundy); margin:6px 0 12px; }
+  .bar div { height:100%; background:var(--white); }
+  .muted-note { color:var(--muted); font-size:13px; margin-top:14px; }
+  a { color: var(--gold); }
+  footer { margin-top:44px; color:var(--muted); font-size:13px; text-align:center; }
+  .banner { border:1px solid var(--gold); color:var(--gold); padding:10px 14px; text-align:center; font-size:14px; margin: 14px 0 4px; background: rgba(191,162,94,.06); }
+  .doors { display:grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 26px; }
+  @media (max-width: 920px) { .doors { grid-template-columns: 1fr; } }
+  .door { background: linear-gradient(180deg, var(--panel), var(--panel2)); border: 1px solid var(--line); padding: 28px 26px 24px; display:flex; flex-direction:column; }
+  .door h2 { font-size: 12px; letter-spacing:.3em; text-transform:uppercase; color: var(--gold); border-bottom: 1px solid var(--line); padding-bottom: 12px; margin-bottom: 14px; }
+  .door h3 { font-size: 23px; margin-bottom: 10px; }
+  .door p { color: var(--muted); font-size: 15.5px; line-height: 1.6; }
+  .door .who { color: var(--white); font-style: italic; margin-bottom: 10px; }
+  .door .action { margin-top: auto; padding-top: 22px; }
+  .lvl { display:inline-block; border:1px solid #777; color:var(--white); padding:1px 9px; font-size:13px; margin-left:8px; }
+  .lvl.earned { border-color: var(--gold); color: var(--gold); }
+  .pips { letter-spacing: 3px; font-size: 14px; }
+  .pips .on { color: var(--white); } .pips .gold { color: var(--gold); } .pips .off { color: #5c4a52; }
+  .queue-item { border-left: 3px solid var(--gold); padding-left: 12px; }
+  .rowflex { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .rowflex > * { margin: 0; }
+  .half { flex: 1 1 240px; }
+  .checkline { display:block; padding: 5px 0; color: var(--muted); font-size: 15px; }
+  .checkline input { width:auto; margin-right: 8px; }
+  .stagehead { border-top: 1px solid var(--burgundy); padding-top: 12px; margin-top: 12px; }
+  .whoami { text-align:center; color:var(--muted); font-size:14px; margin-top: 8px; }
+  .whoami b { color: var(--white); font-weight: normal; }
+
+  header.topnav { --line: rgba(191,162,94,.28); --gold:#BFA25E; --white:#F5EEDD; --muted:#CDBB96; position: sticky; top: 0; z-index: 50; background: rgba(20,1,9,.94); border-bottom: 1px solid var(--line); text-align: left; margin: 0; }
+  .topnav .inner { max-width: 1120px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; }
+  .topnav .brand img { height: 42px; width: auto; display: block; max-width: none; }
+  nav.main { display: flex; gap: 34px; margin-left: auto; position: relative; align-items: baseline; }
+  nav.main .navitem { color: var(--white); font-family: Georgia, 'Times New Roman', serif; font-size: 16.5px; text-decoration: none; padding: 6px 2px; }
+  @media (max-width: 720px) { nav.main { gap: 18px; } h1 { font-size: 25px; } .wrap { padding: 22px 14px 48px; } }
+</style>
+</head>
+<body>
+<header class="topnav">
+  <div class="inner">
+    <a class="brand" href="./" aria-label="EXO Enablement — home"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAWgAAAFoCAIAAAD1h/aCAAA2vUlEQVR4nO2dd1xUV9qAz50CU4ChS5OiIqBURbCAvcQYTdSYxBajJpvdzWa/zbbsZrOpm930ZLObupvEJBqNG0vUGDV2ARtKt6FUEaR3Bpjy/TEuqzAD59y5/b7PL3/AzLn3nAjzcM6573lfKphSIwAAABIUfA8AAADxAeIAAIAYEAcAAMSAOAAAIAbEAQAAMSAOAACIAXEAAEAMiAMAAGJAHAAAEAPiAACAGBAHAADEgDgAACAGxAEAADEgDgAAiAFxAABADIgDAABiQBwAABAD4gDsMzLEi+8hAMIFxAHYYd3SxOdfmjcrJZzvgQACRcX3AADBsW5p4sxFMQihNT+diBA6dKaM5wEBwgNmHMAd9FkDIaRQUmt+OhHmHcBAQBzA/7jdGjbAHYBdQBzALW63RmVR3ZY/HWmuaUfgDsAeIA4AoQHW+PGjc20Nnd+/cxrcAdgFxAHYsYa514wQ6mwxgjsAu4A45I4ja9gAdwB2AXHImsGtYQPcAQwExCFfcKxhA9wB9APEIVPwrWED3AHcDohDjpBawwa4A+gDxCE76FnDBrgDsAHikBfOWMMGuANAIA5Z4bw1bIA7ABCHXGDKGjbAHTIHxCELmLWGDXCHnAFxSB82rGED3CFbQBwShz1r2AB3yBMQh5Rh2xo2wB0yBMQhWbixhg1wh9wAcUgTLq1hA9whK0AcEoR7a9gAd8gHEIfU4MsaNsAdMgHEISn4tYYNcIccAHFIByFYwwa4Q/KAOCSCcKxhA9whbUAcUkBo1rAB7pAwIA7RI0xr2AB3SBUQh7gRsjVsgDskCYhDxAjfGjbAHdIDxCFWxGING+AOiQHiECXisoYNcIeUAHGIDzFawwa4QzKAOESGeK1hA9whDUAcYkLs1rAB7pAAIA7RIA1r2AB3iB0QhziQkjVsSNIdWq3a01Or1aqVSol/sqhgSs33GIAhkJ41+tAZNAueSvUMcEMIWczWLz46dehMGd+DGgx3d9eAYe4Gg9Zg0BgMGoOHxtNT4+GhMXhoDJ5aVxdlX0uTydLTY+7uMT33woGmpk4ex8wGKr4HAAyBhK2B/jvvsLnDNu9ACAnNHQoFFR7unRgflBAfGDHCW0FROFepVAqVSqHTqRUKrPbiAmYcgkba1uhDmPMOvd4lLjYwMSEwPi7Qw0ODeZXVitrauxsbO5uaupqaOhsbu/YduGw09rI6VO4BcQgXmVjDhnDc4eWlS0+LSIgPHDXSV6nEmiy0thpz826cz7lRUdHU1NzVK90fUx8gDoEiK2vY4N0dBoNm4YIxM2eMcrltq2IQrl9vOZ9blZNTda2kwWKxsj08QQHiECIytIYNvtzh4aFZcHfM7FmRrhjKsFrRmbOV23cUVN1o4WBswgTEIThkaw0bHLvD3c317vnRc2aP1miwHhQUFtVs/U9+SWkDe0MSBSAOYSFza9jgxh16vcv8u6LnzRmt1WJ9BEpKG7f+J6+wqIbxkYgREIeAAGv0wao7KIqaN2f0ksVxOh3WL393t2nj1zlHj12zWuW1kTEIIA6hANboB0vu0OtdfvJo6vhxIZjtKyqa3/8wS87bGXYBcQgCsIZdGHfHiAifJ5+Y4uenx2lstaIDB698szW3pwd+Fv0BcfAPWGMQGHTH7FmRK5ePU6uxTpG0tXV/8u/TOblV9PqSPCAOngFrDInz7tBq1evXpkxMDcVsX3Th5kefnJLeARMGAXHwCVgDE2fcETrc88lfpAUGuOM0tlis27YX7P7+gtwCukgBcfAGWIMIeu6Ylj5izcPJmJGgRqPp/Q+zYHmCA4iDH8AaNCB1x7y5UatWjMM7y4oaGjvffvd4eXkTEyOVPiAOHgBr0AbfHbNnRa5ZnYxpjaobra++fgQ2NfCReJ4iAQLWcAbMvGEzZ4zCt0ZDQ+drb4A1yABxcApYw3mGdMe0qSMfWYNrjda27lffONLYCNYgA8TBHWANphjEHelpI9avm4CZpKvLaHrjraPV1a3sDVWqwB4HR4A1GGfgfodRhR5/bCJmqr7eXvObbx8runCT5WFKExAHF4A1WOIOd1isFIUovLmG1Yo++Cjr5KlylgcoWWCpwjpgDfa4Y82ioDCtgRDasbMQrOEMIA52AWuwTWeLMf9ACdF595Onynd8V8jaiGQBiINFwBocEDLGb8qKWOypBrp6reFfn56GzBpOAuJgC7AGB7j76GauT1KqcH+N6+s73vn7cTgm7zwgDlYAa3CAUq2c/fg4Vz3u7n6X0fT2u8dbWoysjkomgDiYB6zBDVOWj/UNNWA2tlis73+YVVHZzOaIZASIg2HAGtwQnR4aNXk4fvtvtublwrFX5gBxMAlYgxv8wj0nPzgWv315SePefZfYG48MAXEwBliDGzRuLrN/Mg5/QxQhNDzMa+aEMPaGJENAHMwA1uAGSkHNXJ/k5q3FbG976jrIOVqAHiAOBgBrcEbyoqjgGF/89md3XhryDD5AAxCHs4A1OCM8MSBh3kj89lfPVOXtv4aTvwMgBcThFGANzjAMc5u2JgE/QrS5pj3j60KEnfsHIALEQR+wBmeoXFWzHx/nosWqC40Q6u02H/z4fK/RZPsW3ME4cKyeJrdbQ8jUXGva/UYW36Nwlpnrk0ZOCMJvf3RDXvGp6/1e5KaWtUyAGQcdxGINaRA7M4LIGldOXh9oDQTzDkbBnfsBfdxujbqKltwfriFk1Xm46gwancFVZ3D1DfPUurvwMjarFdWVNddXtjRUtHa2diOEujt6eBkJU/hHeKUuJXB0c0175pYiR+/a3GGbd9jcgRCCeQcNYKlCBs6+BqWg/CO8QuP9w+KGeQW5cTa2xhttWZuLqosbOOuRbdQa1ZJn0j38dZjtzb2Wna9lNl4fIocorFmcB8RBAI3dUM8At+RFUeFJAfiPA2hgtaLsXZfzD5RYzBYWu+Gc9FXx0WkEB1IyNxdeOIaV1wvc4SQgDlyceYbiP8IrdUlMwCgvlsaWu//a2R1SO4sRlhAw92fj8duXnq85+Mk5/PbgDmeAzVEsnHzyWlvStPvNrB8/Otd8s4PxsVUU1GZ/d5nx2/KLzuCavioOv31bQ9fxjflEXcBeqTOAOIaGqXiNstyabS8dv3iigsGxNde0H/ks1yqt0uoURU19OAF/g9lith7+NKens5e0I3AHbUAcQ8BslJfFbMnYVHBy6wWLmZmP+tnvLvd0EX9gBE7MtLDhY/3w22fvulxbQrNYNLiDHiCOwWApNrTwcOn+D852k/+FHEhtabPzNxEUnoFuqUuj8dtXXazP/7HEmR7BHTQAcTiE1Yjy60V1u97Iaq11qmRpe5Oxs1lSGTSVKsWMtYkqtRKzfVdbz9ENDKzUwB2kgDjsw8E5lObq9u/fPdXVRj9Aq66smbnhCIJxC0fjpxG1WtGxL/I6W7oZ6RrcQQSIww6cnV5rb+w6+PE5s4lm8IUGO8G3KAiM9EmYMwK/fcGhksrCWgYHAO7AB8TRH47PvNZcbczcTLOqmP8IL5UL7qxe4Lho1dMfSaDw6kUjhOrKW7J3Mv8QGtyBCYjjDng5KX85s7LwcBmNC5UqxbCRbAWVcczkh8a6+eAmBOw1mg5/mkN7pjY44A4cQBz/g8f8Gqe3Xay6WE/jwqAogjx6gmVEclBkajB++4zNha21zIfS9QHuGBIQxy34zcpjMVuObsij8YA2PCmAKN+3AHHz1qatiMVvX3yq6upp1iukgDsGR9y/c0whhFxenS3Gs+SLds9h+vi5BGk4hQaloKatSXDV4e7yttR2ZG7hqNA8uGMQQByCsIaNSxkVNdeIIyCT5o+yndQSI3GzIoKifDAbm02Ww//O6UsIyAHgDkfIXRzCsQZCyGqxZmwsIN3zU6oVaSviKFbP7bODd4hH8r1R+O3P7rxcX9HC3njsAu6wi6zFIShr2Giqbss7QBxAHTjaO2oKQd4KIaBUK2esS8TfoKksrC08VMrqkBwB7hiIfMUhQGvYyP3hKo3T9ylLonUGDRvjYYmU+6K8g9wxG3e2dB/9It9q5e0QMLijHzIVh2CtgRAy95ozNhWQfkZcdepJD4xhZ0TMExzjN3ZmBGZjqxUd/TzX2MZMaDltwB23I0dxCNkaNqqvNFw5WUl61YjxgWEJw9gYD7O46l2mrYnH35PJ23+t6hKdIBfGAXf0ITtxCN8aNk5vu0Tj/NuUh2JdtEI/wJK+Mk7vibuqulnSdG73FVbHQwS4w4a8xCEWayCEujt6Tm51mObfEXovTfK9o9kYD1OMnhQSMS4As3F3Z++RT3OFloEZ3IFkJQ4RWcPGtbM3KovqSK8aMy182AiBHmBx99VNenAsfvuMrwvbGpxKWcIS4A65iEN01rCRubmwt5tsnBSF0lbFCTAOnVJQ09cmumhwa4Bdyqgsyb7B6pCcQebuENyvFxuI1BoIobb6zvN7iFf43kHu8fMEF4eeOG9kAPZZ3qbqdhorNY6RszukLw7xWsNG4eGy+sohSpMNRGhx6H5hnuPuwd18MfdaDn+aY+oRwY9Jtu6QuDjEbg1kS4y+sYA0raZSpUhbKZQ4dJWravq6RIUSdzCnvr0wZBlH4SBPd0hZHBKwho268ubCI2WkVwVGekeR1E9kj4lLYzyH6TEbl+XexCzjKBxk6A7JikMy1rBxbveV9oYu0qtSFvMfhx4aPyw6PRSzcXuT8fhXZAXZBILc3CFNcUjMGgihXqOJRh4KV516MsnjT8bRerhOXRWHuWCyWqxHPsvp7qCf9p1fZOUOCYpDetawUVFQW3KumvSqiHEBYQm4AVfMQlFU+qp4rYcrZvvze6/WFDeyOiS2kY87pCYOqVrDxsmtRTTSC055aCwvcejR6aFh8f6YjauLG3P2FrM6Hm6QiTskJQ5pWwMh1NnSfWbHJdKr9F6aCST5chjBMMwtdWkMZmNjR6+USmfLwR3SEYfkrWHjckZlzVXi+XzMtDAuCykolIoZaxPVrlg1X6xWdPzL/I4m4q1fISN5d0hEHDKxBkLIarWe2EScXpCiUPrKeM7i0MctiPQLx63kePFYeXleDavj4QVpu0MK4pCPNWw0V7fn7btGepVXkBs3cejDRnon3oXbUWNV26ltF1kdD49I2B2iF4fcrGEjd/9V268jERzEoas1qulrcSs5mnrMh/59Xto/L6m6Q9zikKc1EELmXkvGpkLS9IJKlSJ9Fbtx6JMfHOvhq8NsfHLrheZqYv2JDkm6Q8TikK01bFQXN1zOJE4vGDCKxTj0iHGBoyeFYDa+ll19KaOCpZEIDem5Q6zikLk1bJzZcbGzlTiFL0tx6DpPTdrKOMzGbfWdGZsKGB+DkJGYO0QpDrCGje6O3pNbL5Be5apTT36I4Th0iqKmr0nQ6LHCzCxm6+HPcnu6iCPZxI6U3CE+cYA1bqck+0ZlYS3pVRFJDMehj50RHhzji9k4e/eV2hLiSpfSQDLuEJk4wBoDydhcRJpeECE0ZTljcejewe4pi6MxG1ddrM8/QPwsWUpIwx1iEgdYwy7tDZ00CgjoPTUT7mMgDl2pVkxfm6hUY/0idbX1HN2QJ5nQctpIwB2iEQdYYxAKD5fSqMYcM5WBOPTkRVE+IR44La1WdOyLvM4Wo5M9SgOxu0Mc4gBrDI7VYj2xscBiJvtLTlEofZVTcehBUT5xs0dgNi48VEpjO0bCiNodIhAHWAOH+oqWwiPExdy9At0S6Mahu+rV0x5JxIwmq69oObuT+Fyv5BGvO4QuDrAGPud2F7eRpxdMpBuHPmV5rJsXVjxIr9F0+N85pAfzZIJI3SFocYA1iDB1mzI3E6cXpBeHPioleGRyEGbjzC1FLbUdpAOTD2J0h3DFAdagQWVh7TXy6mcBo7zx8wkjhNx8dFOWx2I2Lj5dVXzqOumQuIGiKHdfn9DYsWOmpYWMidYZsHZ52UB07sCtx8cxjFtj1qOPhMTgxhowy95/fFhXxl2+/5NbL4SM8XPVkcVopCyOLs+/2dk89CMPSkFNfyTBRYv1m9NS20FjEsQSGjd9wtzZUZMnegUG2P7zDBimcnG5vU1na1tj1Y3GGzcar1fVV1zP+/FQ6flcK+lpQlrY3LHgqVTPADebOxBCh86UcdA1DahgiodslIPDxlxjxV9fXPB/TwzSoOjoCatl6EW4xt3Nw8/X4O/nqsM9A/rGkuW5+3/EbMwI0Wmh6atwj430UZpTc/Djc0M2S5g3EjPcy2yy7Hojq76c+Dkxs+gMHkl3z5uw6J6EOTNdtFqEkNVqbb55s77iuqtW6x8RpnEbbIuntrTs1LadJ7/dWVHAhQF1Bo3NHQghi9n6xUenhOkOwYmDvRVK0vy5j73/rmGY/fS5j3gH93YTHBjTuOk9/PwM/n5Rk1Knrl4RHO2wvuHHjz95fONm4uE6AUVRC56aGDjam/TCHz86V5Y7WDIu31DDot9PxnyCe+rbiwUHS0jHwBSUQjH5waWTly2JnTENIXT2uz1FR0/UVVTUV1xvuF7Va7w1t6IoyuDv7z8ifFhEeFBU5OQH7/cdbv+A743Lxae27cjauq26mN3IV1G4Q1jiYHtf455f/WL5Ky/YfYtUHP2ITJ0wdfXyiUsX6zzc+721+U8v7Hn3n7TvTA/PALclz6aTxmh0NBu/ffG4o+NnKhfl4mfSMB/BVBbV7f/nWW4m+QOJSEpY+/c3R45ParxRffizL498/mVzzU2cC5Uq1fh75s95/NExU6fYbWA2mfa9//H2v75ubGdxu1f47hDQ5igHu6HHNm7uMbISuVh8+uynv/j1L0bF7v/gk35vefj5sdHj4DTXtOf+cJX0Kr2nZsJih3HoKUuiMa3R2dJ97Is8XqyhM3g8/ObfXjp2wFWrfW/1+l+NGbfjb29gWgMhZDaZzuzc/cr8e/+QOvXwZ1+YTaZ+DZQq1YL/e+K1sxnj7p7H9Nj/h/D3SoUiDm6eobTVN5zb8wPjt+2ju6Pjy9898+3Lr97+orufD3s9DkLe/ms00gvGpIcNG2lnjTM81n/MtHCcO1it6OiG3C7yRCHOM2nZktfPZ8372WP5Bw+/MPOu09u/M/fSPLxfWXjh0yd/88rdi5uq7azdfEOH/+Y/m3719QbvoEDnhuwQgbtDEOLg8snrzWusr7p3vPrmhl8/bfnvVquHH+55c2YxmywnNhaQ/tWnKJS+Kq7fGkfj5jJ1dTxmqEfegWtVF+vJenUatUbz1JYvf7HhE6+AgP0f/uutZau62hhISng58+SfJs8sOnrC7rsT7r3ntXNZ01avcL4juwjZHfyLg+N4jY4WLjb5f/z408+e/I3tawNP4kAI1VxtvEyens8r0C3hrlG3v5K+Kl5nwKrkWFvafG4X8VFdJ1G7uv5q84bkhXebTaYNv376y9/+0WJm7Feopbb21UX373z9bYu9h246D/fHPvz77J+sY6q7fgjWHTyLg/sor87mVlbv38eRDV9dOXUGIeTuy5s4EEKnd1zqbCFeNSTeNdIz8NZ2RnRaaHjiMJyrerpMhz/NsZg5DS23WSNx7myE0Oe/+v2PH3/KeBcWs/k/L/71rftXdrbY+eWhKOqRt1+b9egjjPdrQ5ju4FMcvMSGdnIy47Cx+dkXEX9LFRs9nb0ntxaRXqVUKdJXxlMKysNfP3HZGMyrTmwqaKvvJO3LGW5ZY94chFDhkeNHN3zFXl+5+398b/X6gdulCCGKota++8as9WtY6lqA7uBNHHxFlHOzVLFx5eTp7N17XTQarTu71UwGp+RcdUUB8Xn2gFFeY6aF4VdyvJRRWUIe7e4Mt1uju7Pzs1/+hu3nOAWHjnz9zPN236Ioau3f35yx9mGWuhaaO/gRB4/nULrszTbZ45vnX+4xGnWenlx2OpDMzYU00gtOemCsf4QnTsvmmnYa8xonWfb8MzZrIIS2/eW1myXEWQVosO/9j484mNdQFLXuvTfHLbiLpa4F5Q4exMHv6TWOV+A3Lhf/JHhUQyXPp7zaG7uyd10mvQrzMYq513Lo3zmmHk6PIA6PHXPXE4/bvi7Nyd33/secdb3hqacvZZ60+5ZCoVjz1quuej1LXQvHHVyLQ4ZnXnvZCTkjpehIWR07x0ZObbvYeJ3TeRxFUWvfeV2punXQbv8H/7K79cASpp6ev69cW1du/3GV7/CQ+37/FHu9C8QdnIpDhtYQDlaL9cQm4vSCQ1Ked/PiMe7O/tqYump51OSJtq/NJlMOt2cIEUKtdfUfPvpzR+/e/cufB44e5ehd5xGCO7gTB1iDdxoqWgoPMbkR0N5kPP5VPseh5W7eXg+9/Fzft1dOnm5vaORyADYuZ506v3e/3bdULi4Pv/k3Vnvn3R0ciQOsIRDO7bnC1BNTq8V69LNcY3sPI3fD58EXn739CbejTy8HbH3hL44izeJnzUi5byGrvfPrDi7EAdYQDqYecwZDmXVy9l6tLm5g5Fb4uPl4T3t45e2vsHr4aHAqiy5mfvOto3eXPvsHtgfAoztYFwdYQ2hcL6q7esbZgIuaq43n9xYzMh4ixi+Y37cnihC6fuESN09hHbHtL685ysYQEhMVFBXJ9gD4cge74gBrCJNT317o7qBf87m7o/fIZ7m8FGRLue+e27+9mj10yjJWqSuvOPivzx29m7xwAQdj4MUdLIoDrCFYulq7T2+/SPvy41/ltzcS12FwHp2nwZbOq4+Opmbuh9GPXW++29naZvetCffeY/d1xuHeHWyJA6whcK5kXa++QmeH4lr2jcHTC7JH0vy5/XMLcxsHbJfWuvqT/9lu962IpAQfB4kIGYdjd7AiDjlbwy8sdPXrr/A9iqGxWq0nNhWae4njaIOifF31LkO3Y4HU+xb1e4XLI4uDcG73XruvUxSVvPBuzobBpTuYF4ecrYEQmv/kz9jLzsAsLTfbCw8T7yxq3V0m3h/DxngGx1Wvj5s1vd+LXB5ZHISiYyccrVa42ebogzN3MCwOmVvDzdtr2sNs5YNiHJWLMiwBK9FGPyInhgRHc50rwD881Fbc4HY6mgQhDlNPT56D6NUR4xI4Hgw37mBSHDK3hruvz/9t/FzD2gEnxkm9P4Ze1ViKQmkr4lQuWMftmcIzIGDgiwJZqiCEsh2Ek2jc3LhPqsCBOxgTh8ytEZ4Q/9KxA2OmpfE9EFxC4/xj0sNoX+7hrxu3gPUghdvxCrQjDrUGK6EhB+QdOOgooMMwjM60zknYdgcz4pCnNRRK5eiJKQ+88Ke/njr6l8xD/uH0P4cco/VwxU8+7Ii42SN8hnNXbNWuOPzDhPJv3tXaduF4ht23HNUAYxtW3cFA7VhpWOPht/42eKoOlVqlMxh0BoPey6A3GPSenlqDh0LBf7ZnUiiKmro6Xuvh7N9qhZJKXxX/3WuZ3ESC2RWHb9hwDrrG5NzuvQlzZg183SuAhxmHDfbq0TorDmlYAyHkGzp88NqxSpVaZ/DQexp0BoPe06BQcrrCZ5CYqaGhccz8DfQLM8TOjOCmzqOnPXH4CWbGgRAqzcmz+zpfMw4bLLnDKXFIxhoIobeXrcIvAUlRlMbdzc3LKzI1OXHe3Pg5M919iAu18oJngFvqUiYfpo5fOLosp6atgfUcxfaXKuGhbPeLT11Fpd3XPXkVB2LHHfRn2lKyBilWq7Wrta2uvCJr6/YP1v/05xExbz+4ur2xie9xDYFSpZixLpHZpyFqV+WUFbEM3tBxR3aizvyEJI62+gZju50qUHovL+4H0w/G9ztoikPO1hiIxWw+t+eH56bNrSyifwCEA8YvHO0bamD8tsPH+o1KCWb8tv1ovmknUbvB399Vp2O7a3zqK+wkl+1oEsRfFGbdQUcc8yaP6LMGQkjm1ujjZknp6/c9YOrhOrENJoGjfeLnjmTp5hOXjdG4sRuH3mJPHBRFCWp/tK7CTiJSu8rjhc4W475/nLV9bXPHyBCasyE64jhytvxyTnXft8kLR9PrW3o03qg++e0OvkdhBxedevojCfhZy0nvr3V3YXbrZCCOPn4jxiWx2i8RdmccdpXHC0r1HevKo99funad5myIjjh6es2vvX+izx3xc0ekLuHh8IIw2fPOP/L2H+R7FP1JWx7r5t0/XtsRhz/NuXGZ+OBs5MSQ4BgW49Cba27afZ3tDH1E1NtLfd7kYOQco1Qr5/x0/PCxfrZvD++6+Nm2XNp3o7nHAe5wxPULl95+cDXfo7iDUSnBIycEYTYuPlVVlluTsanARLj8ZDsO3dHf7diZ0/gtlHc7dh+sCGHGwaw1kDNPVcAdosDdRzdlOe5Tj/YmY9bWIoRQS21HzvdXSfvy8NONv4etdaujpYqLRpPw33puvNNubx+05SbPMw7GrYGcDDkHdwgcSkFNX5vgosWK1rFa0fEv83s6b6UUzP+xpLHK/lHxQYidFeHDwoMbhFDTjWpHb6VwlWhrSHQe/WPwjR0dXW12ntFyBhvWQM6fVQF3CJmEeSMDRuFGpl08Xl51sa7vW4vZcmJTAWnJFIWSmroqTqFkPhL/ZklpbWmZ3bcS5s4aeOKeF9wGhGxcPcNnVlSWrIEYOeQG7hAmfmGe+AuH1trO09sv9XuxtqTpwrEy0n59Qw2xM8NJr8Lh7K7v7b6ucXOLnz2DjR5J0Xv2n21l77Y/Zg5gzxqIqdOx4A6hoXJVTV+XqFBiPYC1WqxHv8gzddspv3p25+WOJuLat+PuGe3uy3xcVraDDH0IoZTF9zLeHQ303nfMOKxWq6OsgmzDqjUQg/k4wB2CYuL9MZ7DcFMK5R8svXnNfhXFXqMpc0sRae9qV2XaijjSq4ak+PTZZgcbjROX3stquVZM3Lw8b//2Wvb5RsdbM+zBtjUQsxnAwB0CISxhWEw67iGOxhtt53ZfHqRBeV5NaQ5xWvOQMb6jUhmOQ7daLOe/32f3LaVK9dBLz9l9i0v0np63f5vtYG3FKhxYAzGecxTcwTs6g2v6qnjMxhaz9diGvCFDRbO+KerpsrOQGZxJLMShZ+9yOPNPXnh3Xwl7vohIuiPDaPYertcp3FgDsZHlHNzBIxRFTX04QeuO+3E9v7e4vmLotJ2dzcYzO/pvnQ6Jxs1l4rIxpFcNTtGxE001Dqc/y//yPOVkXjMnCI0d6x8R3vdtRUFR9RXiWBhn4MwaiKW6KuAOvhgzPazv92ZI6spa8vZdw2x8KaOi5hrxuYbI1OCQMbjjwcHU07P52RcddzdhAn8R6MmL7qiEsOXPL3HZO5fWQOxVcgN3cI9XoHvKkmjMxuZey9EvcgfPlng7Vos1Y2OB2UR8/i1tRSyzcehZW769lJHl6N0HX/iTUq1msDt8khf9r/bS2e/25P14iLOuObYGYrV2LLiDS5RqxYx1iSo17kf07HeXm6vJIhqbqtvy9uPOUPpw99WNX8RkHLrVat3wmz+YTfb3XAJGjbz7lz9nsDtM/CPCw+JuhfYbOzq+evpZzrrm3hqI7Wr14A7OSF4YhZ9zvLq4kUYNN4RQ7r6rzTc7SK+KnRHhG8ZkHHpl4YUDH/7L0bsPPP9M0vy5DHaHw+2lHr97/Z2GSjvn69mAF2sgtsWBwB0IIYQoinpqy5fsVV0JivaNmzMCs3Gv0XTsizx6qcnNvZYMWnHo6SsZjkPf9tfXHe2SKpTKJz7/JDR2LIPdDY7W3W3ez39i+/rGlat73/uAm375sgbiQBxIYO5w1fOQaW7CvfckL7ybpSR3rnr19DW4SXoQQqe2XWyrp59buPpKw+VM+1l5B8E31BA7K4J2pwPpam37189+5Sjfmtbd7Tf/2Wjw5yhL8EN/ecF3eAhCqMdo/PcvnuImCxyP1kDciAMJyR3aAecX2UapUi177hmEkKO6xE6StiJO76XBbFxZVHc5g/hj348zOy52tuJmhO9j/D2RHn5MqjPvwMG/r1rn6FPqGzr8qW++5ODw29jp6bPWr0EI9RiN7zz48OXMk2z3iPi2BuJMHEgw7tB7ci2O9JUPBUVFIoS6WloZv3nkxJAR4wMxG3d39p74Kt9KutIYeJ+O3pNbL5BepXJRpq2IYzbO4vz3+95bvd6ROyJTkn/y0XtKFQNVxxyhcdM/+v67FEXZrJF/8DB7ffXBuzUQl+JAwnCHzsBKtghHuOr1S575ne3rDqYrJLv76iY/RLCSz9pS1NFMfGLNLiXZNyoKiBNbBccwH4d+bs8Pg7hj0v2L//TDTu9g3ARoRChVqkfeed0/PExu1kAciwMJwB1cikPr7vb77Zt9Qm59VLpamZxxUApq+tpEFw3un9PS8zVXz1QxOIDMLUW93cTZ7SfeH6NxZ7hS9Lk9P/zj4UdNvb12342aPPGvWUfsFmd0Br2X5++2b0lf8WCP0fj2A6tlZQ3EvTgQ3+5wVHKNYroKrM7T8PSub6PTJtu+tVgszGaCSpw/KmAkbm77rtbujM2FDPaOEGpv6MzeNdjpOLto3FwmLWP+x529e+/LcxeWF9j/f3T39fnt9s0PvvgsU8uWoKjIF4/si5s1vSwv/+W5CwsOHWHktoMjHGsgXsSB+HMHpVCMv2e+3beCopgMUnL39Xnm++2RKcl9r3S1tg1em5YIvwjPcXdH4rc/sanQ2Ea8nTkkRUfK6sqJ11+jUoKHj2X+ecfVM9l/Tpu96Znn7JZTUygUi377q2f27giOdvYHnTBn1guH93kGBHz19LN/Tp9Tci7HyRviIChrIL7EgXhyR/ysGf7h9ssUR6Ym232dFK/AgHt//+tXMg9HJN5xUJLBdYpao5qxFjdJD0Loysnr5XnE5+JxsFqsJzbmW8zEu61TVsSqXJnfszSbTHv//sHvk9McpfyJnjLptezMP+7elrzwbtKy4WqNZsryZX8+sPt3O7YUHjn2+3GT9v3zI4uZi1JkQrMGQogKpvgJ7LfholY+/UR6VNKt5wL5B0pOb2eriqLa1fXX/9kYP8t+jrmWm7WvLFhcdZF47m1DoVQmzJ0145HViXfNsTsfrigo+uPEafRu3o/0VfHRabjly9qbjNteOt7TZX/9zwipS2Li5+KGn/VRcLD01LfEj2bwGbfgruUvP297nmWX+srrhz/94sSmLUPm2gmOiZrxyOr0FQ+6eXtVXbqy6Y/P5R3grnSOAK2BeBcH4sodMVOnrH/vrcDIwZJEtTc25R04VHzm7CAJtW0oVCoPXx+Dv5+Hv7/B38/g7zcsItwwaFHySxlZL89bRGfodxKeFDDn8fGYja1W9MN7p6su1jvf7yCoXJRLn5vqQZgr0GqxfvdaVl15MzuDukV4QnzqkkWpS+4dNsJh+FlnS2ttWVltafnN0rK60rKu9naf4GCfkGCf4SE+IUHewcHuPt4110rO7Nh1att35fkFrA64H8K0BhKCOBAn7vjttq+T7uL6/MLtnN+7/61lK528ic6gWfrndPzsOBeOlmduYXhP1C4hY/zm/zKF9KqGytadr2bin9B1hoikhNSl96UuXuRorWoXmy9Ob99VlpfP3tgcIVhrIIGIA3G7ZhEpFEXd9eQE/PQWLbUd21/JsJuCmA2mr02MJI/ROLPjEo0Tt7ShKMo3dLh3cJB3cJB3UOCtL4KD3H28W+sbGqtuNFbdaLpR3XijurHqRsP1qnp7ldm4QcjWQMIRBwJ3DEXszIhJD+Am1LJarLvfOnmTPPUObTTursuen0qaK9DUa9720onWOuITt9JG4NZAPD5VGQjvsWFCxjvYPWUxbpIehFD+jyVcWgMhZGzrPr2NWPQqtTJtJcNx6GJH+NZAghIHAnc4QKlWzFiXpFTj/rAaq9rO7bnC6pDsUnyqquoScZn74GifyIkhbIxHjIjCGkho4kDgDntMuDfaO9gds7HFbD36xdCJy9nAarVmfE1c5h4hlHp/jNaD4Th0MSIWayABigOBO+4kOMaXKJPF+b3FDRiJy1mitbbjPHmZe41ePYnpfOiiQ0TWQMIUBwJ3/BeNm8s0kiQ9RInLWaKAVpn7kROChsdylHdHgIjLGkiw4kDgDoQQQmkr4/SeuEl6TL1mosTlLGExW05sLKCRmjBteawa+7CvlBCdNZCQxYFk747Rk4dHJAXgt8/+7gpp4nKWqC1tunCsnPQqNx9t8kImjxqKAjFaAwlcHEjG7vDw00/GjtpACFVfoZm4nCXOfne5nbzM/dgZ4X7hniwMR6CI1BpI+OJAsnSHQqmYvjYBf97eazQd+5Jm4nKW6DWassij3SkFlb6K4XzogkW81kCiEAeSnzsS548aNgI3SQ9C6NS3TiUuZ4nyvJul54mP8/uEeOCXehAvorYGEos4kJzc4T/CK2n+YKd4+1FZVEejXgE3ZH1T1N1JfKJ/3IJRBn89G+MRCGK3BhKROJA83EGapKe7o/c4E4nLWaKzxXh2J3GKE2nHoUvAGkhc4kAycMekB8YSFR/J+qaok6HE5SxxKaOi5irxqZmgKJ/RkyUYhy4NayDRiQNJ2h0R4wKjSD4tjCcuZwOrxXpiUz6NMvepS6QWhy4ZayAxigNJ1B16T03ayjj89l2t3Rlfc5qNijbN1e004lld9epJD3BX/5VtpGQNJFJxIMm5g1JQ09YkaPQEuVFObCowtnNRo5QRcvdfba4hDk4bmRwYGieFOHSJWQOJVxxIWu6InRkRHOOL3/7KyevleTfZGw/jmHstGZsKaezhThF/HLr0rIFELQ4kFXd4h3hMuC8Kv317YxeN0q28U11Mp8y9m7c2+V6CfxyhIUlrILGLA4nfHUq1csa6RKUK9wdhtaLjX+azWu6APU5vp1Pmfuy0MP8IgnA44SBVayAJiAOJ3B0pi6O9g3CT9CCELhwrq7rEbrkD9ujppFPmXqRx6BK2BpKGOJBo3REyxm/sjHD89i21HWe2X2JtOFxAr8y9d7A7jZpPPCJtayDJiAOJ0B2kSXqsFuuxL/JMPVzUHGSVzM2FNMrcj7s70jDMjY3xMI7krYGkJA4kNnekr4rTGQgCnLhPXM4S7Y1d2d8Rx6Er1Yr0lbHCj0OXgzWQxMSBxOOO6LTQ8ESCJD18JS5niaKjZXVlxIlRA0cLPQ5dJtZA0hMHEoM7DP76iSS5ec0my9ENubwkLmcJ2mXuU5fGEE3TuEQ+1kCSFAcStjsUSsX0dYlqVyX+JTl7rzZUtrI3JF5ouN5acLCE9CpXnUDj0GVlDSRVcSABuyNpQaQ/SXa82rJmLqurcsn574vbG7pIrxoxPjAsfhgb46GN3KyBJCwOJEh3DBvpnXTXSPz2pl7zsQ15vCcuZwlTj/lSRgWNC6csj9UZcJO/s40MrYGkLQ4kMHe4aNUz1iZQCoLnAmd3XqZxNkxEFJ+uonGARe+lmfdEshDOsMjTGkjy4kBCckfaylh3X4IkPdVXGouOlLE2HEHQ3thFr1S9b6hh1mPj+A0nla01kBzEgYThjui00JHJQfjtBZi4nCVobHPYGD7Wb8ryWGYHg4+crYFkIg7Etzu8gtwnkRRJQUJNXM4GNKJI+4hOG560IJLBwWAic2sg+YgD8ecOlYty5qNJKheC56+VhbWCTVzOOJ4BTiU0H3/P6JipYUwNBgewBpKVOBBP7pj0wFii86/dHb3HNxYINnE5s7ho1R5+TomDolDaitj0lXFKNYGaaQPWsCEvcSDO3TEiOSg6bTjRJZlbCgWeuJxBxkwLw68FMQjR6aGLfjeJKEE8DcAafchOHIhDd3j46dNJ8g8jhErOVV87e4ONwQgQlasqdlYEU3fzDTXc98e0sASCE0BEgDVuR47iQJy4Q6lSzFyf5KIliDVob+gSS+JyRkhdHK11d2Hwhq469Zyfjk9dEsP4Y1qwRj+oYIogs7bEcFErn34iPSop0PZt/oGS09svMnXzScvGEP05tZitu986WVsihYPzOMRMDUtbwdbD1PYmY9Hh0ksZlYzkWARrDETW4kCsuWPkhKCZ65OILjm9/VL+AWmeSRnI8Fj/uT9LZmR3YxB6jKZLGRVFh8vaG2mGiiCwhgPkLg7Egju8QzwW/W4y0fnXysLa/e9ny+FJipu3NmVJ9IjxQZxl5LGYrSXnqi9lVDRVtxvbyFIlgzUcAeJAiFF3uOrV9/0hjWh7v6PJuP2VEyKqroRPYKSPWqtCCGndXbwC3T0D3QJGeRMplVl6ukytdR0ttZ2tdR2ttZ3Gjlv/5nVlzV0D0q+DNQYBxHELRtxBKah5T0zo+1XDwWK2fv/uqZriRtK+RMHSP0/1DiaIYeGLAx9kl+ffUeAKrDE4Mn2qMhBGnrOMv2c0kTUQQuf3XJGqNcQLWGNIYMZxB87MO8ITA2Y/Pp5o6V51sf6Hf5yRw0k2EQHWwAFmHHdAe97hGeA27RGCWgcIoc6W7iOf54I1BAVYAxMQR39ouEOtUc356XgXkrwyVov1yOe5AzfkAB4Ba+AD4rADkTsoipq2JsEzgKxWUM7eqzdEW8lRkoA1iABx2AffHQnzRkYkkZ2PqLpYf35vsbNDBJgDrEEKiMMhOO4IGeuXvGg00W0bq9oOfnIetjaEA1iDBiCOwRjcHe6+upnrkoiSD7c3Gff98ywjBygARgBr0APEMQSO3KFyUc55fLyrnuBhdndn7/5/nuloon9uAmAWsAZtII4Di37xHQUHSz38dGEJBGWBzCbLD++dqb7SwM4AAWLAGs4A4sClnzuIsFrR4U9zSrLlkqFH+IA1nASWKrjY1ixXcmtoXHt620WwhnAAazgPiIMAs8Xa3Eu8r1lwqJRGdWWAJcAajADiwEWhUDz+2MSUCWSZh0vOVZ/exlhWMcBJwBpMAeLAQqFQ/OTR1MmTyOp3VF9pPLoBTqMIBbAGg/Bftlf4KBTUY+tT0qaEE11VdbH+x4/PmXulWWhedIA1mAXEMQQKBbV+bUp6GlkW/5Jz1Uc35II1BAJYg3FAHINBUdTaNROmTR1BdNXFExWZmwthhSIQwBpsAOJwCEVRjzycPGP6SKKrakubM78ulEPaYVEA1mAJ2By1D0VRD68eP2vmKNIL/SM8UxZHszEkgBSwBnuAOOzg4qJ8dF3KnFmR+JeYzdbq8hbb19zUsgYGB6zBKrBU6c+wYe6//MWUsFAv/Et6esz//CCzsLCmLyY9fu4IhBCDdeEAIsAabANnVe4gZULoY+tTtFqCf5O6uo73P8y6eq0esVxTEsAErMEBII5bqFTKFQ8lzp1DlpXn9JmKTz8/29n5v1pK4A5+AWtwA4gDIYT8/NyefGLKiAhv/Eu6u01fbTp/9Jidaq/gDr4Aa3AGiAOlTBi+fm2KXu+Cf0lFRfP7H2ZV3Whx1ADcwT1gDS6RtTiiovwfuD8+ajRB7TWrFR08VLz5m5yeHvPgLcEdXALW4BiZiiM8zHvZ/fEJ8WRZeRqbujZ8mX3+/HXM9uAObgBrcI/sxBEY4LF0SVxqSihR1bWGxs493188euxab+8QE41+gDvYBqzBC3IRh0JBjRzhM23ayPQpEUolgTMaGjp37blw/EQJqTL6AHewB1iDLyQuDqVSER3tP2F8yPjxIV6eWqJr6+o7du+5cPxEqclEUxl9gDvYAKzBI9IUh6urauyYYcnjh49LCnZzI3hcYqO2tn3XngsZmaUmE2Pn4sEdzALW4Bdxi4OiKC9PrZ+f3t/fzc/Xzd9f7+fn5ufn5umpURDtYSCEEKqubssvqM4vqC66UMOgMvoAdzAFWIN3xC0Onc7lkw+XOnOHrq7eCxdv5hfU5BdU19W1MzUwR4A7nAesIQRkd8jNYrG2t3fXN3QWFdXkF1QXX61nY3LhCFuNBTgLRxuwhkAQ94xDqVTExwVqtWqdTq3VqLU6tVar1mrUOp1aoaBaW42trd0trcbWVmNLi9H2RVtbj8XCc0Y/mHfQA6whHMQtDvEC7iAFrCEoIJEPPziqZQ3YBawhNEAcvAHuwASsIUBAHHwC7hgSsIYwAXHwDLhjEMAaggXEwT/gDruANYQMiEMQgDv6AdYQOCAOoQDu6AOsIXxAHAIC3IHAGiIBxCEsZO4OsIZYAHEIDtm6A6whIkAcQkSG7gBriAsQh0CRlTvAGqIDxCFcZOIOsIYYAXEIGsm7A6whUkAcQkfC7gBriBcQhwiQpDvAGqIGxCEOJOYOsIbYAXGIBsm4A6whAUAcYkIC7gBrSAMQh8gQtTvAGpIBxCE+ROoOsIaUAHGIEtG5A6whMUAcYkVE7gBrSA8Qh4gRhTvAGpIExCFuBO4OsIZUAXGIHsG6A6whYUAcUkCA7gBrSBsQh0QQlDvAGpIHxCEdBOIOsIYcAHFICt7dAdaQCSAOqcGjO8Aa8gHEIUF4cQdYQ1aAOKQJx+4Aa8gNEIdk4cwdYA0ZAuKQMhy4A6whT0AcEodVd4A1ZAuIQ/qw5A6whpwBccgCxt0B1pA5IA65wKA7wBoAiENGMOIOsAaAQBxyw0l3gDUAGyAO2UHbHWANoA8Qhxyh4Q6wBnA7IA6ZQuQOsAbQDxCHfMF0B1gDGAiIQ9YM6Q6wBmAXEIfcGcQdYA3AESAOwL47wBrAIFDBlJrvMQCCwEWtfPqJ9KikwIFvgTWAfsCMA7hFv3lHH2ANYCAgDuB/DHQHWAOwC4gDuIPb3QHWABwBexyAHVzUyhkTwvZnlfA9EECggDgAACAGlioAABAD4gAAgBgQBwAAxIA4AAAgBsQBAAAxIA4AAIgBcQAAQAyIAwAAYkAcAAAQA+IAAIAYEAcAAMSAOAAAIAbEAQAAMSAOAACIAXEAAEAMiAMAAGL+HzjOky5t/7MIAAAAAElFTkSuQmCC" alt="EXO Enablement"></a>
+    <nav class="main">
+      <a class="navitem" href="./">Home</a>
+      <a class="navitem" href="./contact.html">Contact</a>
+      <a class="navitem" href="https://www.linkedin.com/in/nicholas-nick-freeman/">LinkedIn</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <header class="pagehead">
+    <h1>EXO Portal — <span>three doors, three spaces</span></h1>
+    <p class="lede">Coach, SDR manager and SDR each get their own space. Privacy is enforced by the space you are in — and, once the live backend is switched on, by the database itself.</p>
+  </header>
+
+  <div id="mode-banner"></div>
+  <div id="app"></div>
+
+  <footer>EXO Enablement — fractional sales enablement &amp; coaching for SDR teams. Hard on the problem. Invested in the person.<br>
+  <a href="https://www.linkedin.com/company/exo-enablement/" target="_blank" rel="noopener">Follow EXO Enablement on LinkedIn</a></footer>
+</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   EXO PORTAL v2 — role-separated coaching portal
+   Modes:
+   - DEMO (default): fictional sample data in this browser only.
+   - SUPABASE: fill in the two values below (see SETUP.md) and the same
+     UI signs users in and reads/writes via Supabase Auth + REST, with
+     row-level security enforcing the role rules in the database.
+   ===================================================================== */
+const SUPABASE_CONFIG = { url: "", anonKey: "" };
+const MODE = SUPABASE_CONFIG.url ? "supabase" : "demo";
+
+/* ---------------- Tracks, stages, artefacts, gates ------------------ */
+const TRACKS = {
+  A: { label: "Track A — Onboarding Journey", stages: [
+    { key:"a1", name:"01 · Day One", artefact:"Day One foundations pack",
+      gate:"Coach conversation: the SDR can say who we sell to, what problem we solve, and how their first weeks will run.",
+      checks:["Accounts, tools and logins working","ICP and buyer personas read through","Team and buddy introductions done","Focus skill chosen with coach","First self-assessment completed"] },
+    { key:"a2", name:"02 · Week One", artefact:"First-week practice pack",
+      gate:"Observed practice: opener, discovery basics and call structure run to the Week One standard in roleplay.",
+      checks:["Call structure framework learned","Opener practised in roleplay (3 reps)","Discovery question set drafted","CRM and sequencer workflow clean","First live calls shadowed and debriefed"] },
+    { key:"a3", name:"03 · Month Three", artefact:"Live-work evidence pack",
+      gate:"Evidence review: live calls and handoffs meet the standard without coach prompting.",
+      checks:["Live call reviews at standard","Qualification and handoff notes complete","Multi-channel sequence running","Objection library contributed to","Self-assessment repeated"] },
+    { key:"a4", name:"04 · Promotion", artefact:"Promotion readiness portfolio",
+      gate:"Portfolio review: the SDR presents their evidence and reasoning; promotion readiness agreed with their manager.",
+      checks:["Portfolio assembled","Ramp metrics at or above team standard","Peer mentoring delivered once","Promotion conversation with manager held","Next focus skill agreed"] }
+  ]},
+  B: { label: "Track B — Team Sprint (4 weeks)", stages: [
+    { key:"b1", name:"Week 1 · See the target clearly", artefact:"Territory brief",
+      gate:"Talk-through: the SDR defends why each account belongs and what problem is worth testing.",
+      checks:["ICP and personas mapped","Account list researched","Account hypotheses written","Sales maths worked back from target","Focus skill set, first ratings recorded"] },
+    { key:"b2", name:"Week 2 · Earn the conversation", artefact:"Messaging pack",
+      gate:"Every message traces to a real signal, a real persona problem, and one clear next step.",
+      checks:["Call opener drafted","Email sequence drafted","LinkedIn touch drafted","Voice/video script drafted","Messages checked against trust principles"] },
+    { key:"b3", name:"Week 3 · Hold the conversation", artefact:"Conversation pack",
+      gate:"Live roleplay: uncovers context, earns a next step, and visibly improves on the retry.",
+      checks:["Question map built","Qualification and handoff note written","Objection library drafted","Two coached call recordings reviewed","Focus skill re-rated"] },
+    { key:"b4", name:"Week 4 · Run it like a craft", artefact:"Capstone portfolio",
+      gate:"The SDR presents their portfolio and reasoning — the buyer-visible proof moment.",
+      checks:["Outbound plan for the account set","Live call completed","Written follow-up sent","CRM handoff note complete","30-day improvement plan written"] }
+  ]},
+  C: { label: "Track C — EXO Foundations (free cohort)", stages: [
+    { key:"c1", name:"Week 1 · See the target", artefact:"Targeting exercise (simulated pack)",
+      gate:"Coach review: targeting logic sound on the simulated accounts.",
+      checks:["What an SDR actually does — read","ICP basics completed","Simulated account pack worked","Focus skill chosen","First self-assessment completed"] },
+    { key:"c2", name:"Week 2 · Earn the conversation", artefact:"Messaging exercise pack",
+      gate:"Messages earn attention honestly — signal, problem, one next step.",
+      checks:["Opener written and practised","Email and LinkedIn touches written","Voice note recorded","Peer feedback given once","Focus skill practised in roleplay"] },
+    { key:"c3", name:"Week 3 · Hold the conversation", artefact:"Conversation exercise pack",
+      gate:"Mock call: questioning and listening at Foundations standard.",
+      checks:["Question map built","Mock call 1 completed","Objection practice completed","Mock call 2 (retry) completed","Self-assessment repeated"] },
+    { key:"c4", name:"Week 4 · Prove it", artefact:"Graduate portfolio",
+      gate:"Certification decision: portfolio plus live call passed with the coach.",
+      checks:["Portfolio assembled","Live certification call held","Written follow-up drafted","Graduate reflection written","Certification decision recorded"] }
+  ]}
+};
+const AREAS = ["Targeting","Discovery","Conversation","Qualification","Resilience","Craft & Tools"];
+const ATTRS = ["Targeting","Messaging","Conversation","Execution"]; // fed by stages 1-4
+const BAND = function(avg){ return avg < 55 ? "Red" : (avg <= 75 ? "Yellow" : "Green"); };
+
+/* ---------------- helpers ------------------------------------------- */
+function esc(s){ return (s == null ? "" : String(s)).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"); }
+function uid(){ return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "id-" + Date.now() + "-" + Math.random().toString(36).slice(2,9); }
+function today(){ return new Date().toISOString().slice(0,10); }
+let db = null;
+let session = { role:null, personId:null, teamId:null, name:null };
+
+function personById(id){ return db.people.find(function(p){ return p.id === id; }); }
+function cohortById(id){ return db.cohorts.find(function(c){ return c.id === id; }); }
+function trackOf(p){ return TRACKS[cohortById(p.cohortId).track]; }
+function stageOf(p){ return trackOf(p).stages[p.stageIndex]; }
+function checksFor(pid, stageKey){ return db.checks.filter(function(c){ return c.personId === pid && c.stageKey === stageKey; }); }
+function isChecked(pid, stageKey, idx){ const c = checksFor(pid, stageKey).find(function(x){ return x.itemKey === stageKey + "-" + idx; }); return !!(c && c.done); }
+function journeyPct(p){
+  const t = trackOf(p); let total = 0, done = 0;
+  t.stages.forEach(function(s){ s.checks.forEach(function(_, i){ total++; if (isChecked(p.id, s.key, i)) done++; }); });
+  return total ? Math.round(done / total * 100) : 0;
+}
+function artefactFor(pid, stageKey){ return db.artefacts.find(function(a){ return a.personId === pid && a.stageKey === stageKey; }); }
+function gateFor(pid, stageKey){ return db.gates.find(function(g){ return g.personId === pid && g.stageKey === stageKey; }); }
+function gatesPassed(p){ return trackOf(p).stages.filter(function(s){ const g = gateFor(p.id, s.key); return g && g.status === "passed"; }).length; }
+function levelOf(p){ return gatesPassed(p); }
+/* Attribute level 0-3: artefact submitted=1, reviewed=2, gate passed=3 (earned, gold) */
+function attrLevel(p, stageIdx){
+  const s = trackOf(p).stages[stageIdx]; if (!s) return 0;
+  const g = gateFor(p.id, s.key); if (g && g.status === "passed") return 3;
+  const a = artefactFor(p.id, s.key); if (!a) return 0;
+  if (a.status === "reviewed") return 2; if (a.status === "submitted" || a.status === "retry") return 1; return 0;
+}
+function pips(level){
+  let out = "";
+  for (let i = 1; i <= 3; i++){
+    if (level === 3) out += '<span class="gold">●</span>';
+    else out += '<span class="' + (i <= level ? "on" : "off") + '">●</span>';
+  }
+  return '<span class="pips">' + out + "</span>";
+}
+function lvlBadge(p){ const l = levelOf(p); return '<span class="lvl' + (l > 0 ? " earned" : "") + '">Level ' + l + "</span>"; }
+function openTasks(pid){ return db.tasks.filter(function(t){ return t.personId === pid && !t.done; }); }
+
+/* ---------------- fictional demo seed -------------------------------- */
+function seedData(){
+  const T1 = "team-north";
+  const d = {
+    teams: [ { id:T1, name:"Team North — Demo Client Ltd (fictional)" } ],
+    cohorts: [
+      { id:"coh-b", name:"Sprint Cohort — Demo (fictional)", track:"B", teamId:T1, startsOn:"2026-11-09" },
+      { id:"coh-a", name:"Onboarding Cohort — Demo (fictional)", track:"A", teamId:T1, startsOn:"2026-10-26" },
+      { id:"coh-c", name:"Foundations Cohort — Demo (fictional)", track:"C", teamId:null, startsOn:"2027-02-01" }
+    ],
+    people: [
+      { id:"p-alex",  cohortId:"coh-b", name:"Alex Rivers (fictional)", roleLabel:"SDR", stageIndex:2, focusSkill:"Discovery questions", focusTarget:"2026-12-11", selfRating:3, coachRating:4, prompt:"Before Friday: on two calls, ask one more question after the first answer. Note what changed.", certStatus:null, certRef:null },
+      { id:"p-priya", cohortId:"coh-b", name:"Priya Shah (fictional)", roleLabel:"SDR", stageIndex:1, focusSkill:"Call openers", focusTarget:"2026-12-04", selfRating:2, coachRating:2, prompt:"Open every call this week with the signal you found. No exceptions, then tell me what it cost and what it earned.", certStatus:null, certRef:null },
+      { id:"p-tom",   cohortId:"coh-b", name:"Tom Ellery (fictional)", roleLabel:"SDR", stageIndex:0, focusSkill:"Account research", focusTarget:"2026-12-18", selfRating:2, coachRating:3, prompt:"For three accounts: write the hypothesis before you touch the phone.", certStatus:null, certRef:null },
+      { id:"p-grace", cohortId:"coh-b", name:"Grace Nolan (fictional)", roleLabel:"SDR", stageIndex:3, focusSkill:"Objection handling", focusTarget:"2026-11-27", selfRating:4, coachRating:4, prompt:"Capstone week: your portfolio tells the story. Assemble it like evidence, not activity.", certStatus:null, certRef:null },
+      { id:"p-jordan",cohortId:"coh-a", name:"Jordan Lee (fictional)", roleLabel:"SDR (new hire)", stageIndex:1, focusSkill:"Discovery questions", focusTarget:"2026-12-18", selfRating:2, coachRating:2, prompt:"Shadow two calls and write down the best question you heard in each — and why it worked.", certStatus:null, certRef:null },
+      { id:"p-maya",  cohortId:"coh-a", name:"Maya Chen (fictional)", roleLabel:"SDR (new hire)", stageIndex:0, focusSkill:"Product knowledge", focusTarget:"2027-01-08", selfRating:1, coachRating:2, prompt:"Learn the three buyer personas cold. You will be asked about them cold.", certStatus:null, certRef:null },
+      { id:"p-chris", cohortId:"coh-c", name:"Chris Novak (fictional)", roleLabel:"Foundations learner", stageIndex:1, focusSkill:"Listening", focusTarget:"2027-02-26", selfRating:3, coachRating:3, prompt:"In every practice call: summarise before you respond. Twice per call, minimum.", certStatus:"in_progress", certRef:null },
+      { id:"p-fatima",cohortId:"coh-c", name:"Fatima Ali (fictional)", roleLabel:"Foundations learner", stageIndex:0, focusSkill:"Call openers", focusTarget:"2027-03-05", selfRating:2, coachRating:2, prompt:"Work the simulated pack: five accounts, five hypotheses.", certStatus:"in_progress", certRef:null }
+    ],
+    checks: [], sessions: [], tasks: [], artefacts: [], gates: [],
+    assessments: [], resources: [], heatmaps: [],
+    reinforcement: [
+      { id:"rf1", teamId:T1, text:"Weekly 1:1 per SDR with one focus-skill item on the agenda", cadence:"Weekly", lastDoneOn:"2026-11-24" },
+      { id:"rf2", teamId:T1, text:"One call review per SDR, reviewed against the EXO rubric", cadence:"Weekly", lastDoneOn:"2026-11-20" },
+      { id:"rf3", teamId:T1, text:"Team huddle: one win, one stuck call, one question for the coach", cadence:"Fortnightly", lastDoneOn:null }
+    ],
+    managerReflections: [
+      { id:"mr1", teamId:T1, prompt:"Where could better follow-ups have deepened trust this month?", response:"Demo response (fictional): two deals went quiet after first calls where we never earned a second question. Follow-up rhythm is the fix we are practising.", createdAt:"2026-11-25" }
+    ],
+    manager: { name:"Sam Whitaker (fictional manager)", teamId:T1 }
+  };
+  // checks + artefacts + gates generated from track definitions
+  d.people.forEach(function(p){
+    const t = TRACKS[d.cohorts.find(function(c){ return c.id === p.cohortId; }).track];
+    t.stages.forEach(function(s, si){
+      s.checks.forEach(function(_, i){
+        const done = si < p.stageIndex || (si === p.stageIndex && i < 2);
+        d.checks.push({ id: uid(), personId: p.id, stageKey: s.key, itemKey: s.key + "-" + i, done: done });
+      });
+      let aStatus = "not_started", feedback = "";
+      if (si < p.stageIndex){ aStatus = "reviewed"; feedback = "Reviewed with coach — meets the standard. (demo feedback)"; }
+      if (p.id === "p-alex" && s.key === "b3"){ aStatus = "submitted"; }
+      if (p.id === "p-grace" && s.key === "b4"){ aStatus = "submitted"; }
+      if (p.id === "p-priya" && s.key === "b2"){ aStatus = "retry"; feedback = "Openers are close. The LinkedIn touch still leads with us, not their signal — rework and resubmit. (demo feedback)"; }
+      if (p.id === "p-jordan" && s.key === "a2"){ aStatus = "submitted"; }
+      d.artefacts.push({ id: uid(), personId: p.id, stageKey: s.key, name: s.artefact, status: aStatus, link: "", feedback: feedback, shared: aStatus === "reviewed" });
+      let gStatus = "pending";
+      if (si < p.stageIndex) gStatus = "passed";
+      if (aStatus === "submitted") gStatus = "awaiting";
+      if (aStatus === "retry") gStatus = "retry";
+      d.gates.push({ id: uid(), personId: p.id, stageKey: s.key, criteria: s.gate, status: gStatus, decidedAt: gStatus === "passed" ? "2026-11-20" : null });
+    });
+  });
+  d.sessions = [
+    { id: uid(), personId:"p-alex", sessionDate:"2026-11-25", focusSkill:"Discovery questions", tier:"shared", notes:"Worked two live calls. Second-question habit is forming; still rushing past the first answer when it sounds positive. Agreed: pause, then one more question. (demo note)" },
+    { id: uid(), personId:"p-alex", sessionDate:"2026-11-25", focusSkill:"Discovery questions", tier:"private", notes:"Coach only (demo): confidence dips after tough calls; keep feedback on the work, short and specific. Watch workload this week." },
+    { id: uid(), personId:"p-alex", sessionDate:"2026-11-26", focusSkill:"Discovery questions", tier:"journal", notes:"Journal (demo, SDR's own words): The pause feels awkward but the answers are better. Prospect on the Meridian call actually thanked me for asking." },
+    { id: uid(), personId:"p-priya", sessionDate:"2026-11-24", focusSkill:"Call openers", tier:"shared", notes:"Gate retry on the messaging pack: LinkedIn touch leads with our product. Rework around the hiring signal and resubmit by Thursday. (demo note)" },
+    { id: uid(), personId:"p-grace", sessionDate:"2026-11-21", focusSkill:"Objection handling", tier:"shared", notes:"Capstone rehearsal. Handles 'send me information' without folding. Portfolio assembly is the remaining work. (demo note)" }
+  ];
+  d.tasks = [
+    { id: uid(), personId:"p-alex", text:"Re-run discovery on 3 calls using the pause-then-probe pattern", dueOn:"2026-12-04", done:false },
+    { id: uid(), personId:"p-alex", text:"Submit conversation pack for the Week 3 gate", dueOn:"2026-12-02", done:false },
+    { id: uid(), personId:"p-priya", text:"Resubmit messaging pack with signal-led LinkedIn touch", dueOn:"2026-12-03", done:false },
+    { id: uid(), personId:"p-jordan", text:"Complete Week One practice pack roleplays (3 reps)", dueOn:"2026-12-05", done:false },
+    { id: uid(), personId:"p-grace", text:"Assemble capstone portfolio", dueOn:"2026-11-28", done:true }
+  ];
+  d.assessments = [
+    { id: uid(), personId:"p-alex", takenOn:"2026-11-09", scores:{ "Targeting":3, "Discovery":2, "Conversation":3, "Qualification":2, "Resilience":3, "Craft & Tools":3 } },
+    { id: uid(), personId:"p-alex", takenOn:"2026-11-27", scores:{ "Targeting":3, "Discovery":4, "Conversation":3, "Qualification":3, "Resilience":4, "Craft & Tools":3 } },
+    { id: uid(), personId:"p-grace", takenOn:"2026-11-09", scores:{ "Targeting":4, "Discovery":4, "Conversation":4, "Qualification":3, "Resilience":4, "Craft & Tools":4 } }
+  ];
+  d.resources = [
+    { id: uid(), personId:"p-alex", title:"Trust & Curiosity worksheet (demo resource)", link:"", why:"Directly feeds the discovery focus: questions that earn the next question." },
+    { id: uid(), personId:"p-jordan", title:"Week One call structure one-pager (demo resource)", link:"", why:"The scaffold for this week's roleplays." }
+  ];
+  d.heatmaps = [
+    { id: uid(), personId:"p-alex", callDate:"2026-11-25", repScore:68, prospectScore:74, band:"Yellow", evidence:"Strong outcome question at minute 6 opened the budget conversation. Two scripted questions early on earned short answers. (demo evidence)", reflection:"" },
+    { id: uid(), personId:"p-grace", callDate:"2026-11-21", repScore:82, prospectScore:79, band:"Green", evidence:"Curiosity questions chained naturally; prospect volunteered the renewal date unprompted. (demo evidence)", reflection:"Asking what happens if nothing changes did the work. (demo reflection)" }
+  ];
+  // Ratings are a separate collection (own table in Supabase) so individual
+  // ratings can be kept away from managers at the database level.
+  d.focusRatings = d.people.map(function(p){
+    const fr = { id: uid(), personId: p.id, selfRating: p.selfRating != null ? p.selfRating : null, coachRating: p.coachRating != null ? p.coachRating : null };
+    delete p.selfRating; delete p.coachRating;
+    return fr;
+  });
+  return d;
+}
+
+/* ---------------- store ---------------------------------------------- */
+const TABLEMAP = { reinforcement: "reinforcement_actions", managerReflections: "manager_reflections", focusRatings: "focus_ratings" };
+const COLLECTIONS = ["teams","cohorts","people","checks","sessions","tasks","artefacts","gates","assessments","resources","heatmaps","reinforcement","managerReflections","focusRatings"];
+/* Ratings live in their own table so the database can keep individual
+   ratings away from managers entirely; in memory they are merged onto
+   the person object for display. */
+function mergeRatings(){
+  if (!db) return;
+  if (!db.focusRatings){
+    db.focusRatings = db.people.filter(function(p){ return p.selfRating != null || p.coachRating != null; }).map(function(p){
+      return { id: uid(), personId: p.id, selfRating: p.selfRating != null ? p.selfRating : null, coachRating: p.coachRating != null ? p.coachRating : null };
+    });
+  }
+  db.focusRatings.forEach(function(fr){
+    const p = db.people.find(function(x){ return x.id === fr.personId; });
+    if (p){ p.selfRating = fr.selfRating; p.coachRating = fr.coachRating; }
+  });
+  db.people.forEach(function(p){ if (p.selfRating === undefined) p.selfRating = null; if (p.coachRating === undefined) p.coachRating = null; });
+}
+function toSnake(o){ const r = {}; for (const k in o){ r[k.replace(/[A-Z]/g, function(c){ return "_" + c.toLowerCase(); })] = o[k]; } return r; }
+function toCamel(o){ const r = {}; for (const k in o){ r[k.replace(/_([a-z])/g, function(m, c){ return c.toUpperCase(); })] = o[k]; } return r; }
+function saveDemo(){ try { localStorage.setItem("exoPortalV2Demo", JSON.stringify(db)); } catch(e){} }
+function sbToken(){ return sessionStorage.getItem("exoSbToken") || ""; }
+async function sbFetch(path, opts){
+  opts = opts || {};
+  const headers = { "apikey": SUPABASE_CONFIG.anonKey, "Authorization": "Bearer " + sbToken(), "Content-Type": "application/json" };
+  if (opts.headers) for (const k in opts.headers) headers[k] = opts.headers[k];
+  const res = await fetch(SUPABASE_CONFIG.url + "/rest/v1/" + path, { method: opts.method || "GET", headers: headers, body: opts.body || undefined });
+  if (!res.ok) throw new Error("Supabase " + res.status + ": " + (await res.text()).slice(0, 200));
+  const txt = await res.text(); return txt ? JSON.parse(txt) : null;
+}
+async function commit(coll, row){
+  if (MODE === "demo"){ saveDemo(); return; }
+  const clean = {}; for (const k in row){ if (k !== "manager") clean[k] = row[k]; }
+  if (coll === "people"){ delete clean.selfRating; delete clean.coachRating; } // ratings live in focus_ratings
+  await sbFetch(TABLEMAP[coll] || coll, { method: "POST", headers: { "Prefer": "resolution=merge-duplicates" }, body: JSON.stringify(toSnake(clean)) });
+}
+async function removeRow(coll, id){
+  if (MODE === "demo"){ db[coll] = db[coll].filter(function(r){ return r.id !== id; }); saveDemo(); return; }
+  await sbFetch((TABLEMAP[coll] || coll) + "?id=eq." + encodeURIComponent(id), { method: "DELETE" });
+}
+async function loadData(){
+  if (MODE === "demo"){
+    let raw = null; try { raw = localStorage.getItem("exoPortalV2Demo"); } catch(e){}
+    db = raw ? JSON.parse(raw) : seedData();
+    if (!raw) saveDemo();
+    return;
+  }
+  db = { teams:[], cohorts:[], people:[], checks:[], sessions:[], tasks:[], artefacts:[], gates:[], assessments:[], resources:[], heatmaps:[], reinforcement:[], managerReflections:[], focusRatings:[], manager:null };
+  for (const coll of COLLECTIONS){
+    const rows = await sbFetch((TABLEMAP[coll] || coll) + "?select=*");
+    db[coll] = (rows || []).map(toCamel);
+  }
+  // Managers get focus ratings ONLY as aggregates, via this view.
+  try { const v = await sbFetch("team_focus_summary?select=*"); db.focusSummary = (v || []).map(toCamel); }
+  catch(e){ db.focusSummary = []; }
+}
+
+/* ---------------- entry ---------------------------------------------- */
+function renderBanner(){
+  const b = document.getElementById("mode-banner");
+  if (MODE === "demo") b.innerHTML = '<div class="banner">DEMO MODE — fictional sample data only, stored in this browser. No real people, no real client data.</div>';
+  else b.innerHTML = "";
+}
+function renderEntry(){
+  session = { role:null, personId:null, teamId:null, name:null };
+  const app = document.getElementById("app");
+  if (MODE === "supabase"){
+    app.innerHTML = '<div class="card" style="max-width:520px;margin:26px auto;">'
+      + "<h2>Sign in</h2><p>Use the login you were given. What you can see is set by your role — enforced by the database, not by this page.</p>"
+      + '<label>Email<input id="auth-email" type="email" autocomplete="username"></label>'
+      + '<label>Password<input id="auth-pass" type="password" autocomplete="current-password"></label>'
+      + '<button class="action" onclick="sbSignIn()">Sign in</button>'
+      + '<p class="muted-note" id="auth-msg"></p></div>';
+    return;
+  }
+  const sdrButtons = db.people.map(function(p){
+    return '<button class="action small quiet" style="margin:0 6px 8px 0;" onclick="enterSDR(\'' + p.id + '\')">' + esc(p.name.replace(" (fictional)","")) + "</button>";
+  }).join("");
+  app.innerHTML = '<div class="doors">'
+    + '<div class="door"><h2>Coach</h2><h3>The coach workspace</h3><p class="who">For Nick — the coach.</p>'
+    + "<p>Everything: people and cohorts across all three tracks, the gates queue, session records at every privacy tier you are entitled to, heatmap worksheets, and the aggregate buyer report.</p>"
+    + '<div class="action"><button class="action" onclick="enterCoach()">Enter as coach</button></div></div>'
+    + '<div class="door"><h2>SDR Manager</h2><h3>Your team\'s picture</h3><p class="who">For the manager of a team in an EXO programme.</p>'
+    + "<p>Your own team only: stage progress, gate outcomes, artefacts shared with you, team-level focus view, and the reinforcement rhythm that keeps the work alive. Never private notes. Never journals. Never individual heatmap scores.</p>"
+    + '<div class="action"><button class="action" onclick="enterManager()">Enter as the demo manager</button></div></div>'
+    + '<div class="door"><h2>SDR</h2><h3>Your own journey</h3><p class="who">For SDRs and Foundations learners in an EXO programme.</p>'
+    + "<p>Your journey, your focus skill, your portfolio, your journal, your own heatmap reflection. This space is yours — it is not a surveillance feed, and you can see everything it holds on you.</p>"
+    + '<div class="action"><p style="margin-bottom:8px;">View as:</p>' + sdrButtons + "</div></div>"
+    + "</div>"
+    + '<p class="muted-note" style="text-align:center;">Demo data is fictional and lives only in this browser. <a href="#" onclick="resetDemo();return false;">Reset demo data</a></p>';
+}
+function resetDemo(){ try { localStorage.removeItem("exoPortalV2Demo"); } catch(e){} db = seedData(); mergeRatings(); saveDemo(); renderEntry(); }
+function exitRole(){ if (MODE === "supabase"){ sessionStorage.removeItem("exoSbToken"); } renderEntry(); }
+function enterCoach(){ session = { role:"coach", personId:null, teamId:null, name:"Nick (Coach)" }; renderCoach(); }
+function enterManager(){
+  if (db.manager){ session = { role:"manager", personId:null, teamId: db.manager.teamId, name: db.manager.name }; }
+  else { const t = db.teams[0]; session = { role:"manager", personId:null, teamId: t ? t.id : null, name:"Team Manager" }; }
+  renderManager();
+}
+function enterSDR(pid){ const p = personById(pid); session = { role:"sdr", personId: pid, teamId: null, name: p ? p.name : "SDR" }; renderSDR(); }
+async function sbSignIn(){
+  const email = document.getElementById("auth-email").value.trim();
+  const pw = document.getElementById("auth-pass").value;
+  const msg = document.getElementById("auth-msg");
+  try {
+    const res = await fetch(SUPABASE_CONFIG.url + "/auth/v1/token?grant_type=password", {
+      method: "POST", headers: { "apikey": SUPABASE_CONFIG.anonKey, "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email, password: pw })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error_description || "Sign-in failed");
+    sessionStorage.setItem("exoSbToken", data.access_token);
+    sessionStorage.setItem("exoSbUser", data.user.id);
+    const profs = await sbFetch("profiles?select=*&id=eq." + data.user.id);
+    if (!profs || !profs.length) throw new Error("No portal profile for this login yet — ask the coach to set one up.");
+    const prof = toCamel(profs[0]);
+    await loadData();
+    if (prof.role === "coach"){ session = { role:"coach", personId:null, teamId:null, name: prof.displayName }; renderCoach(); }
+    else if (prof.role === "manager"){ session = { role:"manager", personId:null, teamId: prof.teamId, name: prof.displayName }; renderManager(); }
+    else { const me = db.people.find(function(p){ return p.userId === prof.id; }); if (!me) throw new Error("No person record linked to this login yet."); session = { role:"sdr", personId: me.id, teamId: null, name: prof.displayName }; renderSDR(); }
+  } catch(e){ msg.textContent = e.message; }
+}
+
+/* ---------------- shared bits ----------------------------------------- */
+function whoBar(){
+  return '<p class="whoami">You are in the <b>' + esc(session.role.toUpperCase()) + "</b> space as <b>" + esc(session.name || "") + '</b> · <a href="#" onclick="exitRole();return false;">Leave this space</a></p>';
+}
+function tabsBar(tabs, active, fn){
+  return '<nav class="tabs">' + tabs.map(function(t){
+    return '<button data-tab="' + t.id + '" class="' + (t.id === active ? "active" : "") + '" onclick="' + fn + '(\'' + t.id + '\')">' + t.label + "</button>";
+  }).join("") + "</nav>";
+}
+function artefactStatusTag(a){
+  if (a.status === "reviewed") return '<span class="tag">reviewed</span>';
+  if (a.status === "submitted") return '<span class="tag">submitted — awaiting gate</span>';
+  if (a.status === "retry") return '<span class="tag retry">coached retry</span>';
+  return '<span class="tag private">not started</span>';
+}
+function gateStatusTag(g){
+  if (!g) return "";
+  if (g.status === "passed") return '<span class="tag">gate passed</span>';
+  if (g.status === "awaiting") return '<span class="tag">gate awaiting decision</span>';
+  if (g.status === "retry") return '<span class="tag retry">gate: coached retry</span>';
+  return '<span class="tag private">gate pending</span>';
+}
+
+/* ---------------- COACH ------------------------------------------------ */
+let coachTab = "dashboard", coachPerson = null;
+function coachGo(tab){ coachTab = tab; renderCoach(); }
+function renderCoach(){
+  const tabs = [ {id:"dashboard",label:"Dashboard"}, {id:"gates",label:"Gates Queue"}, {id:"people",label:"People & Cohorts"}, {id:"sessions",label:"Sessions & Tasks"}, {id:"report",label:"Buyer Report"}, {id:"data",label:"Data"} ];
+  let html = whoBar() + tabsBar(tabs, coachTab, "coachGo") + '<section class="view active">';
+  if (coachTab === "dashboard") html += coachDashboard();
+  if (coachTab === "gates") html += coachGates();
+  if (coachTab === "people") html += coachPeople();
+  if (coachTab === "sessions") html += coachSessions();
+  if (coachTab === "report") html += coachReport();
+  if (coachTab === "data") html += coachData();
+  html += "</section>";
+  document.getElementById("app").innerHTML = html;
+}
+function coachDashboard(){
+  const awaiting = db.gates.filter(function(g){ return g.status === "awaiting"; });
+  const openT = db.tasks.filter(function(t){ return !t.done; });
+  let h = '<div class="grid">'
+    + '<div class="card stat"><b>' + db.people.length + "</b> people in programmes</div>"
+    + '<div class="card stat"><b>' + db.sessions.filter(function(s){ return s.tier !== "journal"; }).length + "</b> sessions logged (shared + private)</div>"
+    + '<div class="card stat"><b>' + openT.length + "</b> open tasks</div>"
+    + '<div class="card stat"><b>' + awaiting.length + "</b> gates awaiting your decision</div></div>";
+  h += '<div class="card"><h2>Cohorts</h2><ul class="clean">' + db.cohorts.map(function(c){
+    const n = db.people.filter(function(p){ return p.cohortId === c.id; }).length;
+    return "<li><b style='color:var(--white)'>" + esc(c.name) + "</b> — " + esc(TRACKS[c.track].label) + " · " + n + " people</li>";
+  }).join("") + "</ul></div>";
+  h += '<div class="card"><h2>Gates queue — next decisions</h2>' + (awaiting.length ? awaiting.slice(0,5).map(function(g){
+    const p = personById(g.personId); const s = trackOf(p).stages.find(function(x){ return x.key === g.stageKey; });
+    return '<p class="queue-item"><b style="color:var(--white)">' + esc(p.name) + "</b> — " + esc(s ? s.name : g.stageKey) + ' <button class="action small" onclick="coachGo(\'gates\')">Review</button></p>';
+  }).join("") : "<p>Nothing waiting. Gates appear here when an SDR submits an artefact.</p>") + "</div>";
+  h += '<div class="card"><h2>How this space works</h2><p>One focus skill per person. Sessions are tied to it. Artefacts are submitted per stage; a stage gate is proof of craft, decided by you — pass, or a coached retry with feedback. Journals are the SDR\'s own: you can see they exist, never what they say. The buyer report is aggregate only.</p></div>';
+  return h;
+}
+function coachGates(){
+  const queue = db.gates.filter(function(g){ return g.status === "awaiting" || g.status === "retry"; });
+  let h = '<div class="card"><h2>Gates queue</h2><p>Artefacts submitted and waiting on you. A gate is proof of craft, not an exam: pass it, or send it back as a coached retry with the feedback that makes the retry land.</p></div>';
+  if (!queue.length) h += '<div class="card"><p>Queue is clear.</p></div>';
+  queue.forEach(function(g){
+    const p = personById(g.personId); if (!p) return;
+    const s = trackOf(p).stages.find(function(x){ return x.key === g.stageKey; });
+    const a = artefactFor(p.id, g.stageKey);
+    h += '<div class="card"><h3>' + esc(p.name) + " — " + esc(s ? s.name : g.stageKey) + "</h3>"
+      + "<p><b style='color:var(--white)'>Gate criteria:</b> " + esc(g.criteria) + "</p>"
+      + "<p><b style='color:var(--white)'>Artefact:</b> " + esc(a ? a.name : "—") + " " + (a ? artefactStatusTag(a) : "")
+      + (a && a.feedback ? "<br><b style='color:var(--white)'>Your last feedback:</b> " + esc(a.feedback) : "") + "</p>"
+      + '<div class="rowflex"><button class="action small" onclick="decideGate(\'' + g.id + '\',\'passed\')">Pass gate</button>'
+      + '<button class="action small quiet" onclick="decideGate(\'' + g.id + '\',\'retry\')">Coached retry</button>'
+      + '<button class="action small quiet" onclick="openPerson(\'' + p.id + '\')">Open person</button></div></div>';
+  });
+  return h;
+}
+async function decideGate(gid, decision){
+  const g = db.gates.find(function(x){ return x.id === gid; }); if (!g) return;
+  const p = personById(g.personId); const a = artefactFor(g.personId, g.stageKey);
+  g.status = decision; g.decidedAt = today();
+  if (decision === "passed"){
+    if (a){ a.status = "reviewed"; await commit("artefacts", a); }
+    const idx = trackOf(p).stages.findIndex(function(s){ return s.key === g.stageKey; });
+    if (idx === p.stageIndex && p.stageIndex < trackOf(p).stages.length - 1){ p.stageIndex++; await commit("people", p); }
+    if (cohortById(p.cohortId).track === "C" && g.stageKey === "c4"){ p.certStatus = "certified"; p.certRef = "EXO-FOUNDATIONS-" + today().slice(0,4) + "-" + p.id.slice(-4).toUpperCase(); await commit("people", p); }
+  } else {
+    if (a){ a.status = "retry"; await commit("artefacts", a); }
+  }
+  await commit("gates", g);
+  renderCoach();
+}
+function openPerson(pid){ coachPerson = pid; coachTab = "people"; renderCoach(); }
+function coachPeople(){
+  if (coachPerson && personById(coachPerson)) return coachPersonDetail(personById(coachPerson));
+  let h = '<div class="grid"><div class="card"><h2>Add a cohort</h2>'
+    + '<label>Name<input id="nc-name" placeholder="e.g. Sprint — Client Team"></label>'
+    + '<label>Track<select id="nc-track"><option value="A">Track A — Onboarding Journey</option><option value="B">Track B — Team Sprint</option><option value="C">Track C — EXO Foundations</option></select></label>'
+    + '<label>Team<select id="nc-team">' + db.teams.map(function(t){ return '<option value="' + t.id + '">' + esc(t.name) + "</option>"; }).join("") + '<option value="">No team (Foundations)</option></select></label>'
+    + '<button class="action" onclick="addCohort()">Add cohort</button></div>'
+    + '<div class="card"><h2>Add a person</h2>'
+    + '<label>Name<input id="np-name"></label><label>Role / team<input id="np-role" placeholder="e.g. SDR"></label>'
+    + '<label>Cohort<select id="np-cohort">' + db.cohorts.map(function(c){ return '<option value="' + c.id + '">' + esc(c.name) + "</option>"; }).join("") + "</select></label>"
+    + '<label>One focus skill<input id="np-focus" placeholder="e.g. Discovery questions"></label>'
+    + '<button class="action" onclick="addPerson()">Add person</button></div></div>';
+  db.cohorts.forEach(function(c){
+    const people = db.people.filter(function(p){ return p.cohortId === c.id; });
+    h += '<div class="card"><h2>' + esc(c.name) + '</h2><p>' + esc(TRACKS[c.track].label) + "</p><ul class='clean'>";
+    people.forEach(function(p){
+      h += '<li><a href="#" onclick="openPerson(\'' + p.id + '\');return false;"><b>' + esc(p.name) + "</b></a> — " + esc(stageOf(p).name)
+        + " · journey " + journeyPct(p) + "% · focus: " + esc(p.focusSkill || "—") + " " + lvlBadge(p)
+        + (openTasks(p.id).length ? ' <span class="tag private">' + openTasks(p.id).length + " open tasks</span>" : "") + "</li>";
+    });
+    h += "</ul></div>";
+  });
+  return h;
+}
+async function addCohort(){
+  const name = document.getElementById("nc-name").value.trim(); if (!name) return;
+  const c = { id: uid(), name: name, track: document.getElementById("nc-track").value, teamId: document.getElementById("nc-team").value || null, startsOn: today() };
+  db.cohorts.push(c); await commit("cohorts", c); renderCoach();
+}
+async function addPerson(){
+  const name = document.getElementById("np-name").value.trim(); if (!name) return;
+  const cohortId = document.getElementById("np-cohort").value;
+  const p = { id: uid(), cohortId: cohortId, userId: null, name: name, roleLabel: document.getElementById("np-role").value, stageIndex: 0,
+    focusSkill: document.getElementById("np-focus").value, focusTarget: null, selfRating: null, coachRating: null, prompt: "", certStatus: cohortById(cohortId).track === "C" ? "in_progress" : null, certRef: null };
+  db.people.push(p); await commit("people", p);
+  const fr0 = { id: uid(), personId: p.id, selfRating: null, coachRating: null }; db.focusRatings.push(fr0); await commit("focusRatings", fr0);
+  const t = trackOf(p);
+  for (const s of t.stages){
+    for (let i = 0; i < s.checks.length; i++){ const row = { id: uid(), personId: p.id, stageKey: s.key, itemKey: s.key + "-" + i, done: false }; db.checks.push(row); await commit("checks", row); }
+    const a = { id: uid(), personId: p.id, stageKey: s.key, name: s.artefact, status: "not_started", link: "", feedback: "", shared: false }; db.artefacts.push(a); await commit("artefacts", a);
+    const g = { id: uid(), personId: p.id, stageKey: s.key, criteria: s.gate, status: "pending", decidedAt: null }; db.gates.push(g); await commit("gates", g);
+  }
+  coachPerson = p.id; renderCoach();
+}
+function ratingSelect(id, val){
+  let o = '<select id="' + id + '"><option value="">—</option>';
+  for (let i = 1; i <= 5; i++) o += '<option value="' + i + '"' + (val === i ? " selected" : "") + ">" + i + "</option>";
+  return o + "</select>";
+}
+function coachPersonDetail(p){
+  const c = cohortById(p.cohortId), t = trackOf(p);
+  let h = '<p><a href="#" onclick="coachPerson=null;renderCoach();return false;">← All people</a></p>';
+  h += '<div class="card"><h2>' + esc(p.name) + " " + lvlBadge(p) + "</h2>"
+    + "<p>" + esc(c.name) + " · " + esc(t.label) + " · " + esc(p.roleLabel || "") + "</p>"
+    + "<p>Current stage: <b style='color:var(--white)'>" + esc(stageOf(p).name) + "</b> · journey " + journeyPct(p) + "%</p>"
+    + '<div class="bar"><div style="width:' + journeyPct(p) + '%"></div></div>'
+    + "<p>Attributes (stages 1–4): " + ATTRS.map(function(a, i){ return a + " " + pips(attrLevel(p, i)); }).join(" &nbsp; ") + "</p>"
+    + (p.certStatus ? "<p>Foundations certification: <b style='color:var(--white)'>" + esc(p.certStatus) + "</b>" + (p.certRef ? " · ref " + esc(p.certRef) : "") + "</p>" : "")
+    + '<label>Move to stage<select id="pd-stage">' + t.stages.map(function(s, i){ return '<option value="' + i + '"' + (p.stageIndex === i ? " selected" : "") + ">" + esc(s.name) + "</option>"; }).join("") + '</select></label>'
+    + '<button class="action small" onclick="setStage(\'' + p.id + '\')">Set stage</button></div>';
+  // Focus
+  h += '<div class="card"><h2>Focus skill</h2>'
+    + '<label>One focus skill<input id="pd-focus" value="' + esc(p.focusSkill || "") + '"></label>'
+    + '<div class="rowflex"><label class="half">Target date<input id="pd-target" type="date" value="' + esc(p.focusTarget || "") + '"></label>'
+    + '<label class="half">Self rating (theirs)' + ratingSelect("pd-self", p.selfRating) + "</label>"
+    + '<label class="half">Coach rating (yours)' + ratingSelect("pd-coach", p.coachRating) + "</label></div>"
+    + '<label>Between-session prompt<textarea id="pd-prompt" rows="2">' + esc(p.prompt || "") + "</textarea></label>"
+    + '<button class="action" onclick="saveFocus(\'' + p.id + '\')">Save focus</button></div>';
+  // Journey: stages, checks, artefacts, gates
+  h += '<div class="card"><h2>Journey — artefacts &amp; gates</h2>';
+  t.stages.forEach(function(s, si){
+    const a = artefactFor(p.id, s.key), g = gateFor(p.id, s.key);
+    h += '<div class="stagehead"><h3>' + esc(s.name) + "</h3>"
+      + s.checks.map(function(item, i){
+          return '<label class="checkline"><input type="checkbox"' + (isChecked(p.id, s.key, i) ? " checked" : "") + ' onchange="toggleCheck(\'' + p.id + "','" + s.key + "'," + i + ',this.checked)">' + esc(item) + "</label>";
+        }).join("")
+      + "<p style='margin-top:8px;'><b style='color:var(--white)'>Artefact:</b> " + esc(a ? a.name : s.artefact) + " " + (a ? artefactStatusTag(a) : "") + " " + gateStatusTag(g) + "</p>"
+      + "<p><b style='color:var(--white)'>Gate:</b> " + esc(s.gate) + "</p>";
+    if (a){
+      h += '<label>Your feedback on this artefact<textarea id="fb-' + a.id + '" rows="2">' + esc(a.feedback || "") + "</textarea></label>"
+        + '<label class="checkline"><input type="checkbox" id="sh-' + a.id + '"' + (a.shared ? " checked" : "") + "> Shared with their manager</label>"
+        + '<div class="rowflex"><button class="action small" onclick="saveArtefactReview(\'' + a.id + '\')">Save review</button>'
+        + (g && g.status !== "passed" ? '<button class="action small" onclick="decideGate(\'' + g.id + '\',\'passed\')">Pass gate</button><button class="action small quiet" onclick="decideGate(\'' + g.id + '\',\'retry\')">Coached retry</button>' : "")
+        + "</div>";
+    }
+    h += "</div>";
+  });
+  h += "</div>";
+  // Sessions (shared + private visible to coach; journal is the SDR's own)
+  const mine = db.sessions.filter(function(s){ return s.personId === p.id; });
+  const visible = mine.filter(function(s){ return s.tier !== "journal"; });
+  const journalCount = mine.length - visible.length;
+  h += '<div class="card"><h2>Sessions</h2><ul class="clean">'
+    + (visible.length ? visible.map(function(s){
+        return "<li><b style='color:var(--white)'>" + esc(s.sessionDate) + "</b> · " + esc(s.focusSkill || "") + ' <span class="tag' + (s.tier === "private" ? " private" : "") + '">' + (s.tier === "private" ? "coach only" : "shared") + "</span><br>" + esc(s.notes) + "</li>";
+      }).join("") : "<li>No sessions logged yet.</li>") + "</ul>"
+    + '<p class="muted-note">Journal: ' + journalCount + " entr" + (journalCount === 1 ? "y" : "ies") + " — the SDR's private space. You can see they exist, never what they say.</p>"
+    + '<label>Date<input id="ps-date" type="date" value="' + today() + '"></label>'
+    + '<label>Tier<select id="ps-tier"><option value="shared">Shared — coach + SDR</option><option value="private">Private — coach only</option></select></label>'
+    + '<label>Notes<textarea id="ps-notes" rows="3"></textarea></label>'
+    + '<label>Task from this session (optional)<input id="ps-task"></label>'
+    + '<label>Task due (optional)<input id="ps-taskdue" type="date"></label>'
+    + '<button class="action" onclick="addSessionFor(\'' + p.id + '\')">Log session</button></div>';
+  // Tasks
+  const tasks = db.tasks.filter(function(x){ return x.personId === p.id; });
+  h += '<div class="card"><h2>Tasks</h2><ul class="clean">'
+    + (tasks.length ? tasks.map(function(x){ return '<li><label class="checkline"><input type="checkbox"' + (x.done ? " checked" : "") + ' onchange="toggleTask(\'' + x.id + '\')">' + esc(x.text) + (x.dueOn ? " — due " + esc(x.dueOn) : "") + "</label></li>"; }).join("") : "<li>No tasks.</li>")
+    + '</ul><div class="rowflex"><input id="pt-text" placeholder="New task" style="flex:2;"><input id="pt-due" type="date" style="flex:1;"><button class="action small" onclick="addTaskFor(\'' + p.id + '\')">Add task</button></div></div>';
+  // Self-assessment
+  const asm = db.assessments.filter(function(x){ return x.personId === p.id; }).sort(function(a, b){ return a.takenOn < b.takenOn ? -1 : 1; });
+  h += '<div class="card"><h2>Self-assessment</h2>'
+    + (asm.length ? asm.map(function(x){ return "<p><b style='color:var(--white)'>" + esc(x.takenOn) + ":</b> " + AREAS.map(function(a){ return a + " " + (x.scores[a] || "—"); }).join(" · ") + "</p>"; }).join("") : "<p>None recorded yet.</p>")
+    + AREAS.map(function(a, i){ return '<label>' + a + ratingSelect("pa-" + i, null) + "</label>"; }).join("")
+    + '<button class="action" onclick="saveAssessmentFor(\'' + p.id + '\')">Record assessment</button></div>';
+  // Heatmap (coach worksheet)
+  const hm = db.heatmaps.filter(function(x){ return x.personId === p.id; });
+  h += '<div class="card"><h2>Trust Heatmap — worksheet (coach + this SDR only)</h2>'
+    + (hm.length ? hm.map(function(x){ return "<p><b style='color:var(--white)'>" + esc(x.callDate) + ":</b> Rep questions " + x.repScore + " · Prospect curiosity " + x.prospectScore + " · Band <b>" + esc(x.band || BAND((x.repScore + x.prospectScore) / 2)) + "</b><br>" + esc(x.evidence || "") + (x.reflection ? "<br><i>SDR reflection: " + esc(x.reflection) + "</i>" : "") + "</p>"; }).join("") : "<p>No heatmap reviews yet. Scores are entered from a review run outside the portal.</p>")
+    + '<div class="rowflex"><label class="half">Call date<input id="ph-date" type="date" value="' + today() + '"></label>'
+    + '<label class="half">Rep Question Quality (0–100)<input id="ph-rep" type="number" min="0" max="100" value="50"></label>'
+    + '<label class="half">Prospect Curiosity (0–100)<input id="ph-pro" type="number" min="0" max="100" value="50"></label></div>'
+    + '<label>Evidence<textarea id="ph-ev" rows="2" placeholder="The questions that created curiosity — and the ones that killed it"></textarea></label>'
+    + '<button class="action" onclick="addHeatmapFor(\'' + p.id + '\')">Save heatmap review</button>'
+    + '<p class="muted-note">Never shown to managers. The SDR sees their own scores and adds their reflection in their space.</p></div>';
+  // Resources
+  const res = db.resources.filter(function(x){ return x.personId === p.id; });
+  h += '<div class="card"><h2>Curated resources</h2><ul class="clean">'
+    + (res.length ? res.map(function(x){ return "<li><b style='color:var(--white)'>" + esc(x.title) + "</b>" + (x.link ? ' — <a href="' + esc(x.link) + '" target="_blank" rel="noopener">open</a>' : "") + "<br>" + esc(x.why || "") + "</li>"; }).join("") : "<li>None assigned.</li>")
+    + '</ul><label>Title<input id="pr-title"></label><label>Link<input id="pr-link"></label><label>Why this, why now<input id="pr-why"></label>'
+    + '<button class="action" onclick="addResourceFor(\'' + p.id + '\')">Assign resource</button></div>';
+  return h;
+}
+async function setStage(pid){ const p = personById(pid); p.stageIndex = parseInt(document.getElementById("pd-stage").value, 10); await commit("people", p); renderCoach(); }
+async function saveFocus(pid){
+  const p = personById(pid);
+  p.focusSkill = document.getElementById("pd-focus").value;
+  p.focusTarget = document.getElementById("pd-target").value || null;
+  p.selfRating = parseInt(document.getElementById("pd-self").value, 10) || null;
+  p.coachRating = parseInt(document.getElementById("pd-coach").value, 10) || null;
+  p.prompt = document.getElementById("pd-prompt").value;
+  await commit("people", p);
+  let fr = db.focusRatings.find(function(x){ return x.personId === pid; });
+  if (!fr){ fr = { id: uid(), personId: pid, selfRating: null, coachRating: null }; db.focusRatings.push(fr); }
+  fr.selfRating = p.selfRating; fr.coachRating = p.coachRating;
+  await commit("focusRatings", fr);
+  renderCoach();
+}
+async function toggleCheck(pid, stageKey, idx, done){
+  let row = db.checks.find(function(c){ return c.personId === pid && c.stageKey === stageKey && c.itemKey === stageKey + "-" + idx; });
+  if (!row){ row = { id: uid(), personId: pid, stageKey: stageKey, itemKey: stageKey + "-" + idx, done: done }; db.checks.push(row); }
+  row.done = done; await commit("checks", row);
+  if (session.role === "coach") renderCoach(); else if (session.role === "sdr") renderSDR();
+}
+async function saveArtefactReview(aid){
+  const a = db.artefacts.find(function(x){ return x.id === aid; }); if (!a) return;
+  a.feedback = document.getElementById("fb-" + aid).value;
+  a.shared = document.getElementById("sh-" + aid).checked;
+  if (a.status === "not_started") a.status = "reviewed";
+  await commit("artefacts", a); renderCoach();
+}
+async function addSessionFor(pid){
+  const notes = document.getElementById("ps-notes").value.trim(); if (!notes) return;
+  const p = personById(pid);
+  const s = { id: uid(), personId: pid, sessionDate: document.getElementById("ps-date").value || today(), focusSkill: p.focusSkill || "", tier: document.getElementById("ps-tier").value, notes: notes };
+  db.sessions.push(s); await commit("sessions", s);
+  const tt = document.getElementById("ps-task").value.trim();
+  if (tt){ const t = { id: uid(), personId: pid, text: tt, dueOn: document.getElementById("ps-taskdue").value || null, done: false }; db.tasks.push(t); await commit("tasks", t); }
+  renderCoach();
+}
+async function toggleTask(tid){ const t = db.tasks.find(function(x){ return x.id === tid; }); if (t){ t.done = !t.done; await commit("tasks", t); } if (session.role === "coach") renderCoach(); else renderSDR(); }
+async function addTaskFor(pid){
+  const text = document.getElementById("pt-text").value.trim(); if (!text) return;
+  const t = { id: uid(), personId: pid, text: text, dueOn: document.getElementById("pt-due").value || null, done: false };
+  db.tasks.push(t); await commit("tasks", t); renderCoach();
+}
+async function saveAssessmentFor(pid){
+  const scores = {}; AREAS.forEach(function(a, i){ scores[a] = parseInt(document.getElementById("pa-" + i).value, 10) || 3; });
+  const row = { id: uid(), personId: pid, takenOn: today(), scores: scores };
+  db.assessments.push(row); await commit("assessments", row);
+  if (session.role === "coach") renderCoach(); else renderSDR();
+}
+async function addHeatmapFor(pid){
+  const rep = parseInt(document.getElementById("ph-rep").value, 10) || 0;
+  const pro = parseInt(document.getElementById("ph-pro").value, 10) || 0;
+  const row = { id: uid(), personId: pid, callDate: document.getElementById("ph-date").value || today(), repScore: rep, prospectScore: pro, band: BAND((rep + pro) / 2), evidence: document.getElementById("ph-ev").value, reflection: "" };
+  db.heatmaps.push(row); await commit("heatmaps", row); renderCoach();
+}
+async function addResourceFor(pid){
+  const title = document.getElementById("pr-title").value.trim(); if (!title) return;
+  const r = { id: uid(), personId: pid, title: title, link: document.getElementById("pr-link").value, why: document.getElementById("pr-why").value };
+  db.resources.push(r); await commit("resources", r); renderCoach();
+}
+function coachSessions(){
+  let h = '<div class="card"><h2>Log a coaching session</h2>'
+    + '<label>Person<select id="gs-person">' + db.people.map(function(p){ return '<option value="' + p.id + '">' + esc(p.name) + "</option>"; }).join("") + "</select></label>"
+    + '<label>Date<input id="gs-date" type="date" value="' + today() + '"></label>'
+    + '<label>Tier<select id="gs-tier"><option value="shared">Shared — coach + SDR</option><option value="private">Private — coach only</option></select></label>'
+    + '<label>Notes<textarea id="gs-notes" rows="3"></textarea></label>'
+    + '<button class="action" onclick="addSessionGlobal()">Log session</button></div>';
+  const vis = db.sessions.filter(function(s){ return s.tier !== "journal"; }).slice().sort(function(a, b){ return a.sessionDate < b.sessionDate ? 1 : -1; });
+  h += '<div class="card"><h2>Sessions</h2><ul class="clean">'
+    + (vis.length ? vis.map(function(s){ const p = personById(s.personId); return "<li><b style='color:var(--white)'>" + esc(s.sessionDate) + " — " + esc(p ? p.name : "") + "</b> · " + esc(s.focusSkill || "") + ' <span class="tag' + (s.tier === "private" ? " private" : "") + '">' + (s.tier === "private" ? "coach only" : "shared") + "</span><br>" + esc(s.notes) + "</li>"; }).join("") : "<li>None yet.</li>")
+    + "</ul></div>";
+  const open = db.tasks.filter(function(t){ return !t.done; });
+  h += '<div class="card"><h2>Open tasks across everyone</h2><ul class="clean">'
+    + (open.length ? open.map(function(t){ const p = personById(t.personId); return '<li><label class="checkline"><input type="checkbox" onchange="toggleTask(\'' + t.id + '\')">' + esc(t.text) + " — <i>" + esc(p ? p.name : "") + "</i>" + (t.dueOn ? " · due " + esc(t.dueOn) : "") + "</label></li>"; }).join("") : "<li>None open.</li>")
+    + "</ul></div>";
+  return h;
+}
+async function addSessionGlobal(){
+  const pid = document.getElementById("gs-person").value;
+  const notes = document.getElementById("gs-notes").value.trim(); if (!notes) return;
+  const p = personById(pid);
+  const s = { id: uid(), personId: pid, sessionDate: document.getElementById("gs-date").value || today(), focusSkill: p ? (p.focusSkill || "") : "", tier: document.getElementById("gs-tier").value, notes: notes };
+  db.sessions.push(s); await commit("sessions", s); renderCoach();
+}
+function reportData(){
+  return db.cohorts.map(function(c){
+    const people = db.people.filter(function(p){ return p.cohortId === c.id; });
+    const ids = people.map(function(p){ return p.id; });
+    const sess = db.sessions.filter(function(s){ return ids.indexOf(s.personId) >= 0 && s.tier !== "journal"; }).length;
+    const tasksOpen = db.tasks.filter(function(t){ return ids.indexOf(t.personId) >= 0 && !t.done; }).length;
+    const gatesP = db.gates.filter(function(g){ return ids.indexOf(g.personId) >= 0 && g.status === "passed"; }).length;
+    const journey = people.length ? Math.round(people.reduce(function(sum, p){ return sum + journeyPct(p); }, 0) / people.length) : 0;
+    let move = "—";
+    const firsts = {}, lasts = {};
+    db.assessments.forEach(function(a){ if (ids.indexOf(a.personId) < 0) return; if (!firsts[a.personId]) firsts[a.personId] = a; lasts[a.personId] = a; });
+    const diffs = Object.keys(lasts).filter(function(k){ return firsts[k] && firsts[k] !== lasts[k]; }).map(function(k){
+      const avg = function(x){ return AREAS.reduce(function(s, ar){ return s + (x.scores[ar] || 0); }, 0) / AREAS.length; };
+      return avg(lasts[k]) - avg(firsts[k]);
+    });
+    if (diffs.length) move = (diffs.reduce(function(s, x){ return s + x; }, 0) / diffs.length).toFixed(1);
+    return { name: c.name, track: TRACKS[c.track].label, people: people.length, sessions: sess, tasksOpen: tasksOpen, gatesPassed: gatesP, journey: journey, movement: move };
+  });
+}
+function coachReport(){
+  const rows = reportData();
+  let h = '<div class="card"><h2>Engagement report — aggregate only, safe to share with the buyer</h2>'
+    + "<p>Counts and movement. No names, no private notes, no journal content, no individual heatmap scores — by design, not by redaction.</p>";
+  rows.forEach(function(r){
+    h += '<div class="stagehead"><h3>' + esc(r.name) + "</h3><p>" + esc(r.track) + "<br>People: " + r.people + " · Sessions held: " + r.sessions + " · Gates passed: " + r.gatesPassed + " · Average journey: " + r.journey + "% · Open tasks: " + r.tasksOpen + " · Average self-assessment movement: " + r.movement + "</p></div>";
+  });
+  h += '<button class="action" onclick="copyReport()">Copy summary</button><p class="muted-note" id="copy-msg"></p></div>';
+  return h;
+}
+function reportText(){
+  return "EXO Enablement — engagement summary\n" + reportData().map(function(r){
+    return "\n" + r.name + " (" + r.track + ")\nPeople: " + r.people + " · Sessions held: " + r.sessions + " · Gates passed: " + r.gatesPassed + " · Average journey: " + r.journey + "% · Open tasks: " + r.tasksOpen + " · Self-assessment movement: " + r.movement;
+  }).join("") + "\n\nAggregate only — no individual notes or scores are shared.";
+}
+function copyReport(){
+  const done = function(){ const m = document.getElementById("copy-msg"); if (m) m.textContent = "Copied."; };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(reportText()).then(done, done); else done();
+}
+function coachData(){
+  return '<div class="card"><h2>Your data</h2>'
+    + (MODE === "demo" ? "<p>Demo mode: data lives in this browser only (localStorage). Export before clearing browser data.</p>" : "<p>Live mode: data lives in Supabase (EU). Export is your portable backup.</p>")
+    + '<div class="rowflex"><button class="action" onclick="exportData()">Export JSON</button>'
+    + '<label class="action" style="cursor:pointer;padding:10px 20px;border:1px solid var(--gold);color:var(--gold);">Import JSON<input type="file" accept=".json" style="display:none" onchange="importData(event)"></label>'
+    + (MODE === "demo" ? '<button class="action quiet" onclick="resetDemo()">Reset demo data</button>' : "")
+    + "</div></div>";
+}
+function exportData(){
+  const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "exo-portal-v2-backup.json"; a.click();
+}
+function importData(ev){
+  const f = ev.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = function(){ try { db = JSON.parse(r.result); mergeRatings(); if (MODE === "demo") saveDemo(); renderCoach(); } catch(e){ alert("Import failed: " + e.message); } };
+  r.readAsText(f);
+}
+
+/* ---------------- MANAGER ---------------------------------------------- */
+let mgrTab = "overview";
+function mgrGo(tab){ mgrTab = tab; renderManager(); }
+function teamPeople(){ return db.people.filter(function(p){ const c = cohortById(p.cohortId); return c && c.teamId === session.teamId; }); }
+function renderManager(){
+  const tabs = [ {id:"overview",label:"Team Overview"}, {id:"shared",label:"Shared Artefacts"}, {id:"reinforce",label:"Reinforcement"} ];
+  let html = whoBar() + tabsBar(tabs, mgrTab, "mgrGo") + '<section class="view active">';
+  if (mgrTab === "overview") html += mgrOverview();
+  if (mgrTab === "shared") html += mgrShared();
+  if (mgrTab === "reinforce") html += mgrReinforce();
+  html += "</section>";
+  document.getElementById("app").innerHTML = html;
+}
+function mgrOverview(){
+  const people = teamPeople();
+  let h = '<div class="card"><h2>Your team</h2><p>Stage progress and gate outcomes for your team. This view is aggregate and shared material only — no session notes, no journals, no individual heatmap scores exist here.</p><ul class="clean">';
+  people.forEach(function(p){
+    h += "<li><b style='color:var(--white)'>" + esc(p.name) + "</b> — " + esc(cohortById(p.cohortId).name) + "<br>"
+      + esc(stageOf(p).name) + " · journey " + journeyPct(p) + "% · gates passed " + gatesPassed(p) + " of " + trackOf(p).stages.length
+      + " · focus: " + esc(p.focusSkill || "—") + "</li>";
+  });
+  h += "</ul></div>";
+  h += '<div class="card"><h2>Team focus view (aggregate)</h2>';
+  if (MODE === "supabase" && db.focusSummary){
+    const rows = db.focusSummary.filter(function(r){ return r.teamId === session.teamId; });
+    h += rows.length ? rows.map(function(r){
+      return "<p><b style='color:var(--white)'>" + esc(r.focusSkill) + "</b> — " + r.peopleCount + " people · average self rating " + (r.avgSelfRating != null ? r.avgSelfRating : "—") + " · average coach rating " + (r.avgCoachRating != null ? r.avgCoachRating : "—") + "</p>";
+    }).join("") : "<p>No focus skills set yet.</p>";
+  } else {
+    const groups = {};
+    people.forEach(function(p){ if (!p.focusSkill) return; if (!groups[p.focusSkill]) groups[p.focusSkill] = []; groups[p.focusSkill].push(p); });
+    h += Object.keys(groups).length ? Object.keys(groups).map(function(k){
+        const g = groups[k];
+        const avg = function(f){ const v = g.map(f).filter(function(x){ return x != null; }); return v.length ? (v.reduce(function(s, x){ return s + x; }, 0) / v.length).toFixed(1) : "—"; };
+        return "<p><b style='color:var(--white)'>" + esc(k) + "</b> — " + g.length + " people · average self rating " + avg(function(p){ return p.selfRating; }) + " · average coach rating " + avg(function(p){ return p.coachRating; }) + "</p>";
+      }).join("") : "<p>No focus skills set yet.</p>";
+  }
+  h += '<p class="muted-note">Averages only. Individual ratings live with the individual and their coach.</p></div>';
+  return h;
+}
+function mgrShared(){
+  const ids = teamPeople().map(function(p){ return p.id; });
+  const shared = db.artefacts.filter(function(a){ return a.shared && ids.indexOf(a.personId) >= 0; });
+  let h = '<div class="card"><h2>Artefacts shared with you</h2><p>Work the coach has marked as shared. Feedback written for the SDR is not shown here; what you see is the artefact and its status.</p><ul class="clean">';
+  h += shared.length ? shared.map(function(a){ const p = personById(a.personId); return "<li><b style='color:var(--white)'>" + esc(a.name) + "</b> — " + esc(p ? p.name : "") + " " + artefactStatusTag(a) + "</li>"; }).join("") : "<li>Nothing shared yet.</li>";
+  h += "</ul></div>";
+  return h;
+}
+const REINFORCE_PROMPTS = [
+  "In this week's 1:1s: ask each SDR what their focus skill is, and what they practised — not what they closed.",
+  "Review one call per SDR against the rubric you agreed with the coach. One call, one point of feedback.",
+  "Where could better follow-ups have deepened trust this month?",
+  "Which rep's next gate is closest — and what can you remove from their way this week?"
+];
+function mgrReinforce(){
+  const actions = db.reinforcement.filter(function(r){ return r.teamId === session.teamId; });
+  let h = '<div class="card"><h2>The reinforcement rhythm</h2><p>The programme survives on what you do between the coach\'s sessions. This is the rhythm you agreed to run — log it when it happens.</p><ul class="clean">';
+  h += actions.length ? actions.map(function(r){
+    return "<li><b style='color:var(--white)'>" + esc(r.text) + "</b> · " + esc(r.cadence || "") + (r.lastDoneOn ? " · last done " + esc(r.lastDoneOn) : " · not logged yet")
+      + ' <button class="action small" onclick="logReinforce(\'' + r.id + '\')">Log done today</button></li>';
+  }).join("") : "<li>No actions agreed yet.</li>";
+  h += '</ul></div><div class="card"><h2>Prompts for your 1:1s</h2><ul class="clean">'
+    + REINFORCE_PROMPTS.map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>";
+  const refs = db.managerReflections.filter(function(r){ return r.teamId === session.teamId; });
+  h += '<div class="card"><h2>Your reflection</h2><p>Your side of the work — visible to you and the coach.</p>'
+    + '<label>Prompt<select id="mr-prompt">' + REINFORCE_PROMPTS.map(function(x){ return "<option>" + esc(x) + "</option>"; }).join("") + "</select></label>"
+    + '<label>Response<textarea id="mr-response" rows="3"></textarea></label>'
+    + '<button class="action" onclick="addManagerReflection()">Save reflection</button>'
+    + (refs.length ? '<ul class="clean">' + refs.map(function(r){ return "<li><b style='color:var(--white)'>" + esc(r.prompt) + "</b><br>" + esc(r.response) + "</li>"; }).join("") + "</ul>" : "")
+    + "</div>";
+  return h;
+}
+async function logReinforce(id){ const r = db.reinforcement.find(function(x){ return x.id === id; }); if (r){ r.lastDoneOn = today(); await commit("reinforcement", r); } renderManager(); }
+async function addManagerReflection(){
+  const resp = document.getElementById("mr-response").value.trim(); if (!resp) return;
+  const row = { id: uid(), teamId: session.teamId, prompt: document.getElementById("mr-prompt").value, response: resp, createdAt: today() };
+  db.managerReflections.push(row); await commit("managerReflections", row); renderManager();
+}
+
+/* ---------------- SDR ---------------------------------------------------- */
+let sdrTab = "journey";
+function sdrGo(tab){ sdrTab = tab; renderSDR(); }
+function renderSDR(){
+  const p = personById(session.personId);
+  if (!p){ renderEntry(); return; }
+  const tabs = [ {id:"journey",label:"My Journey"}, {id:"focus",label:"My Focus"}, {id:"portfolio",label:"My Portfolio"}, {id:"activity",label:"Sessions, Tasks & Journal"}, {id:"assess",label:"Self-Assessment"}, {id:"heatmap",label:"My Heatmap Reflection"}, {id:"resources",label:"My Resources"} ];
+  let html = whoBar() + '<div class="card" style="text-align:center;"><h2 style="color:var(--white);">' + esc(p.name) + " " + lvlBadge(p) + "</h2><p>"
+    + esc(cohortById(p.cohortId).name) + " · " + esc(stageOf(p).name) + " · journey " + journeyPct(p) + "%</p>"
+    + '<div class="bar" style="max-width:520px;margin:8px auto;"><div style="width:' + journeyPct(p) + '%"></div></div>'
+    + (p.certStatus ? "<p>Certification: <b style='color:var(--white)'>" + esc(p.certStatus) + "</b>" + (p.certRef ? " · " + esc(p.certRef) : "") + "</p>" : "") + "</div>"
+    + tabsBar(tabs, sdrTab, "sdrGo") + '<section class="view active">';
+  if (sdrTab === "journey") html += sdrJourney(p);
+  if (sdrTab === "focus") html += sdrFocus(p);
+  if (sdrTab === "portfolio") html += sdrPortfolio(p);
+  if (sdrTab === "activity") html += sdrActivity(p);
+  if (sdrTab === "assess") html += sdrAssess(p);
+  if (sdrTab === "heatmap") html += sdrHeatmap(p);
+  if (sdrTab === "resources") html += sdrResources(p);
+  html += "</section>";
+  document.getElementById("app").innerHTML = html;
+}
+function sdrJourney(p){
+  const t = trackOf(p);
+  let h = '<div class="card"><h2>My journey</h2><p>Learn, build, submit the artefact, pass the gate. A gate is proof of craft — if it comes back as a coached retry, that is the work, not a fail mark.</p>';
+  t.stages.forEach(function(s, si){
+    const a = artefactFor(p.id, s.key), g = gateFor(p.id, s.key);
+    const current = si === p.stageIndex;
+    h += '<div class="stagehead"><h3>' + esc(s.name) + (current ? ' <span class="tag">you are here</span>' : "") + "</h3>"
+      + s.checks.map(function(item, i){
+          return '<label class="checkline"><input type="checkbox"' + (isChecked(p.id, s.key, i) ? " checked" : "") + (current ? ' onchange="toggleCheck(\'' + p.id + "','" + s.key + "'," + i + ',this.checked)"' : " disabled") + ">" + esc(item) + "</label>";
+        }).join("")
+      + "<p style='margin-top:8px;'><b style='color:var(--white)'>Artefact:</b> " + esc(a ? a.name : s.artefact) + " " + (a ? artefactStatusTag(a) : "") + " " + gateStatusTag(g) + "</p>"
+      + "<p><b style='color:var(--white)'>Gate:</b> " + esc(s.gate) + "</p>";
+    if (a && a.feedback) h += "<p><b style='color:var(--white)'>Coach feedback:</b> " + esc(a.feedback) + "</p>";
+    if (a && (a.status === "not_started" || a.status === "retry")){
+      h += '<div class="rowflex"><input id="al-' + a.id + '" placeholder="Link to your artefact (or where it lives)" style="flex:2;"><button class="action small" onclick="submitArtefact(\'' + a.id + '\')">' + (a.status === "retry" ? "Resubmit artefact" : "Submit artefact") + "</button></div>";
+    }
+    h += "</div>";
+  });
+  h += "</div>";
+  return h;
+}
+async function submitArtefact(aid){
+  const a = db.artefacts.find(function(x){ return x.id === aid; }); if (!a) return;
+  const linkEl = document.getElementById("al-" + aid); if (linkEl) a.link = linkEl.value;
+  a.status = "submitted"; await commit("artefacts", a);
+  const g = gateFor(a.personId, a.stageKey); if (g && g.status !== "passed"){ g.status = "awaiting"; await commit("gates", g); }
+  renderSDR();
+}
+function sdrFocus(p){
+  let h = '<div class="card"><h2>My focus skill</h2>'
+    + "<p>One focus at a time. Depth over activity counts.</p>"
+    + "<p style='font-size:19px;color:var(--white);'>" + esc(p.focusSkill || "Not set yet") + "</p>"
+    + "<p>Target date: " + esc(p.focusTarget || "—") + " · " + lvlBadge(p) + " (" + gatesPassed(p) + " gates passed)</p>"
+    + "<p>Attributes: " + ATTRS.map(function(a, i){ return a + " " + pips(attrLevel(p, i)); }).join(" &nbsp; ") + "</p>"
+    + '<label>Your self rating' + ratingSelect("sf-self", p.selfRating) + '</label>'
+    + '<button class="action" onclick="saveSelfRating(\'' + p.id + '\')">Save self rating</button>'
+    + "<p style='margin-top:10px;'>Coach rating: <b style='color:var(--white)'>" + (p.coachRating || "—") + "</b> of 5</p></div>";
+  if (p.prompt) h += '<div class="card"><h2>Your between-session prompt</h2><p style="color:var(--white);font-size:16px;">' + esc(p.prompt) + "</p><p>Respond in your journal, in the Sessions, Tasks &amp; Journal tab.</p></div>";
+  return h;
+}
+async function saveSelfRating(pid){
+  const p = personById(pid);
+  p.selfRating = parseInt(document.getElementById("sf-self").value, 10) || null;
+  let fr = db.focusRatings.find(function(x){ return x.personId === pid; });
+  if (!fr){ fr = { id: uid(), personId: pid, selfRating: null, coachRating: null }; db.focusRatings.push(fr); }
+  fr.selfRating = p.selfRating; fr.coachRating = p.coachRating;
+  await commit("focusRatings", fr); renderSDR();
+}
+function sdrPortfolio(p){
+  const t = trackOf(p);
+  const done = t.stages.map(function(s){ return { s: s, a: artefactFor(p.id, s.key), g: gateFor(p.id, s.key) }; }).filter(function(x){ return x.a && (x.a.status === "reviewed" || (x.g && x.g.status === "passed")); });
+  let h = '<div class="card"><h2>My portfolio — proof of craft</h2><p>Everything you submitted, the feedback on it, and the gates you passed. This page is yours to keep — evidence of the work, owned by you.</p>';
+  h += done.length ? done.map(function(x){
+    return '<div class="stagehead"><h3>' + esc(x.s.name) + " — " + esc(x.a.name) + "</h3>" + artefactStatusTag(x.a) + " " + gateStatusTag(x.g)
+      + (x.a.link ? '<p>Link: <a href="' + esc(x.a.link) + '" target="_blank" rel="noopener">' + esc(x.a.link) + "</a></p>" : "")
+      + (x.a.feedback ? "<p><b style='color:var(--white)'>Coach feedback:</b> " + esc(x.a.feedback) + "</p>" : "") + "</div>";
+  }).join("") : "<p>Nothing here yet — your first reviewed artefact starts the portfolio.</p>";
+  h += "</div>";
+  return h;
+}
+function sdrActivity(p){
+  const shared = db.sessions.filter(function(s){ return s.personId === p.id && s.tier === "shared"; }).sort(function(a, b){ return a.sessionDate < b.sessionDate ? 1 : -1; });
+  const journal = db.sessions.filter(function(s){ return s.personId === p.id && s.tier === "journal"; }).sort(function(a, b){ return a.sessionDate < b.sessionDate ? 1 : -1; });
+  const tasks = db.tasks.filter(function(t){ return t.personId === p.id; });
+  let h = "";
+  if (p.prompt) h += '<div class="card"><h2>Between-session prompt from your coach</h2><p style="color:var(--white);font-size:16px;">' + esc(p.prompt) + "</p></div>";
+  h += '<div class="card"><h2>Shared session notes</h2><ul class="clean">'
+    + (shared.length ? shared.map(function(s){ return "<li><b style='color:var(--white)'>" + esc(s.sessionDate) + "</b> · " + esc(s.focusSkill || "") + "<br>" + esc(s.notes) + "</li>"; }).join("") : "<li>No shared sessions yet.</li>") + "</ul></div>";
+  h += '<div class="card"><h2>My tasks</h2><ul class="clean">'
+    + (tasks.length ? tasks.map(function(t){ return '<li><label class="checkline"><input type="checkbox"' + (t.done ? " checked" : "") + ' onchange="toggleTask(\'' + t.id + '\')">' + esc(t.text) + (t.dueOn ? " — due " + esc(t.dueOn) : "") + "</label></li>"; }).join("") : "<li>No tasks.</li>") + "</ul></div>";
+  h += '<div class="card"><h2>My journal</h2><p>Yours alone. Not your manager, not a report — not even your coach reads this. It exists so the reflection happens somewhere honest.</p><ul class="clean">'
+    + (journal.length ? journal.map(function(s){ return "<li><b style='color:var(--white)'>" + esc(s.sessionDate) + "</b><br>" + esc(s.notes) + "</li>"; }).join("") : "<li>No entries yet.</li>")
+    + '</ul><label>New entry<textarea id="j-text" rows="3"></textarea></label>'
+    + '<button class="action" onclick="addJournal(\'' + p.id + '\')">Add journal entry</button></div>';
+  return h;
+}
+async function addJournal(pid){
+  const text = document.getElementById("j-text").value.trim(); if (!text) return;
+  const p = personById(pid);
+  const s = { id: uid(), personId: pid, sessionDate: today(), focusSkill: p.focusSkill || "", tier: "journal", notes: text };
+  db.sessions.push(s); await commit("sessions", s); renderSDR();
+}
+function sdrAssess(p){
+  const asm = db.assessments.filter(function(x){ return x.personId === p.id; }).sort(function(a, b){ return a.takenOn < b.takenOn ? -1 : 1; });
+  let h = '<div class="card"><h2>Self-assessment</h2><p>Rate yourself honestly, then compare against your own previous scores — never against anyone else\'s.</p>';
+  if (asm.length){
+    h += asm.map(function(x){ return "<p><b style='color:var(--white)'>" + esc(x.takenOn) + ":</b> " + AREAS.map(function(a){ return a + " " + (x.scores[a] || "—"); }).join(" · ") + "</p>"; }).join("");
+    if (asm.length > 1){
+      const f = asm[0], l = asm[asm.length - 1];
+      h += "<p><b style='color:var(--white)'>Movement since your first:</b> " + AREAS.map(function(a){ const d = (l.scores[a] || 0) - (f.scores[a] || 0); return a + " " + (d > 0 ? "+" + d : d); }).join(" · ") + "</p>";
+    }
+  } else h += "<p>None recorded yet — your first one sets the baseline.</p>";
+  h += AREAS.map(function(a, i){ return "<label>" + a + ratingSelect("sa-" + i, null) + "</label>"; }).join("")
+    + '<button class="action" onclick="saveAssessmentFor(\'' + p.id + '\')">Save self-assessment</button></div>';
+  return h;
+}
+function sdrHeatmap(p){
+  const hm = db.heatmaps.filter(function(x){ return x.personId === p.id; }).sort(function(a, b){ return a.callDate < b.callDate ? 1 : -1; });
+  let h = '<div class="card"><h2>My heatmap reflection</h2><p>Your own call-review scores, visible to you and your coach — never to your manager. The reflection prompt: <i>which of your questions created the most curiosity?</i></p>';
+  h += hm.length ? hm.map(function(x){
+    return '<div class="stagehead"><p><b style="color:var(--white);">' + esc(x.callDate) + ":</b> Rep questions " + x.repScore + " · Prospect curiosity " + x.prospectScore + " · Band <b>" + esc(x.band || BAND((x.repScore + x.prospectScore) / 2)) + "</b> (Red &lt;55 · Yellow 56–75 · Green &gt;75)</p>"
+      + "<p>" + esc(x.evidence || "") + "</p>"
+      + '<label>Your reflection<textarea id="hr-' + x.id + '" rows="2">' + esc(x.reflection || "") + "</textarea></label>"
+      + '<button class="action small" onclick="saveReflection(\'' + x.id + '\')">Save reflection</button></div>';
+  }).join("") : "<p>No reviews yet. Scores come from a call review run with your coach.</p>";
+  h += "</div>";
+  return h;
+}
+async function saveReflection(hid){
+  const x = db.heatmaps.find(function(h){ return h.id === hid; }); if (!x) return;
+  x.reflection = document.getElementById("hr-" + hid).value;
+  await commit("heatmaps", x); renderSDR();
+}
+function sdrResources(p){
+  const res = db.resources.filter(function(x){ return x.personId === p.id; });
+  return '<div class="card"><h2>My resources</h2><p>Hand-picked for you by your coach — not a library dump.</p><ul class="clean">'
+    + (res.length ? res.map(function(x){ return "<li><b style='color:var(--white)'>" + esc(x.title) + "</b>" + (x.link ? ' — <a href="' + esc(x.link) + '" target="_blank" rel="noopener">open</a>' : "") + "<br>" + esc(x.why || "") + "</li>"; }).join("") : "<li>None assigned yet.</li>")
+    + "</ul></div>";
+}
+
+/* ---------------- boot --------------------------------------------------- */
+async function boot(){
+  renderBanner();
+  if (MODE === "supabase"){
+    if (sbToken()){
+      try {
+        const profs = await sbFetch("profiles?select=*&id=eq." + sessionStorage.getItem("exoSbUser"));
+        if (profs && profs.length){
+          const prof = toCamel(profs[0]);
+          await loadData(); mergeRatings();
+          if (prof.role === "coach"){ session = { role:"coach", personId:null, teamId:null, name: prof.displayName }; renderCoach(); return; }
+          if (prof.role === "manager"){ session = { role:"manager", personId:null, teamId: prof.teamId, name: prof.displayName }; renderManager(); return; }
+          const me = db.people.find(function(p){ return p.userId === prof.id; });
+          if (me){ session = { role:"sdr", personId: me.id, teamId: null, name: prof.displayName }; renderSDR(); return; }
+        }
+      } catch(e){ /* fall through to sign-in */ }
+    }
+    renderEntry();
+    return;
+  }
+  await loadData(); mergeRatings();
+  renderEntry();
+}
+boot();
+</script>
+</body>
+</html>
