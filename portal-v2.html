@@ -468,7 +468,7 @@ function renderTermsPage(){
     + "<h3>Who sees what</h3>"
     + "<p><b>You</b> can see everything held on you, except your coach's private working notes from sessions. Everything written <i>to</i> you, you can read.</p>"
     + "<p><b>Your coach</b> sees your programme record, including your heatmap worksheet — but never your journal. The database returns no journal entries to the coach's login at all.</p>"
-    + "<p><b>Your manager</b> sees your stage progress, gate outcomes, artefacts your coach has marked as shared, and team averages. Your manager never sees your journal, your session notes, your individual ratings, self-assessments or heatmap scores.</p>"
+    + "<p><b>Your manager</b> sees your stage progress, gate outcomes, artefacts your coach has marked as shared, and team averages — and an average is only ever shown once at least three people share that focus skill, so an average can't point at one person. Your manager never sees your journal, your session notes, your individual ratings, self-assessments or heatmap scores.</p>"
     + "<h3>How your data is used</h3>"
     + "<p>For your coaching, first. Then <b>benchmarking, reporting and processing</b>: reporting on progress — yours, your team's and the programme's — and benchmarking how teams and cohorts compare. Where EXO benchmarks across different clients' teams, the data is anonymised first: no individual and no team is identifiable. And <b>gamification</b>: progress levels, and league tables within a team or cohort, built from programme measures such as stage progress and gate outcomes. A league table never contains journal entries, session notes or individual heatmap scores.</p>"
     + "<p>Your data is never used for marketing, never sold, and never used to train AI. No call recordings are stored in this portal, and no AI tool processes portal data.</p>"
@@ -925,17 +925,18 @@ function mgrOverview(){
     const rows = db.focusSummary.filter(function(r){ return r.teamId === session.teamId; });
     h += rows.length ? rows.map(function(r){
       return "<p><b style='color:var(--white)'>" + esc(r.focusSkill) + "</b> — " + r.peopleCount + " people · average self rating " + (r.avgSelfRating != null ? r.avgSelfRating : "—") + " · average coach rating " + (r.avgCoachRating != null ? r.avgCoachRating : "—") + "</p>";
-    }).join("") : "<p>No focus skills set yet.</p>";
+    }).join("") : (people.some(function(p){ return p.focusSkill; }) ? "<p>No averages to show yet — a focus skill appears here once at least three people are working on it.</p>" : "<p>No focus skills set yet.</p>");
   } else {
     const groups = {};
     people.forEach(function(p){ if (!p.focusSkill) return; if (!groups[p.focusSkill]) groups[p.focusSkill] = []; groups[p.focusSkill].push(p); });
-    h += Object.keys(groups).length ? Object.keys(groups).map(function(k){
+    const shown = Object.keys(groups).filter(function(k){ return groups[k].length >= 3; });
+    h += shown.length ? shown.map(function(k){
         const g = groups[k];
         const avg = function(f){ const v = g.map(f).filter(function(x){ return x != null; }); return v.length ? (v.reduce(function(s, x){ return s + x; }, 0) / v.length).toFixed(1) : "—"; };
         return "<p><b style='color:var(--white)'>" + esc(k) + "</b> — " + g.length + " people · average self rating " + avg(function(p){ return p.selfRating; }) + " · average coach rating " + avg(function(p){ return p.coachRating; }) + "</p>";
-      }).join("") : "<p>No focus skills set yet.</p>";
+      }).join("") : (Object.keys(groups).length ? "<p>No averages to show yet — a focus skill appears here once at least three people are working on it.</p>" : "<p>No focus skills set yet.</p>");
   }
-  h += '<p class="muted-note">Averages only. Individual ratings live with the individual and their coach.</p></div>';
+  h += '<p class="muted-note">Averages only, and only for groups of three or more — smaller groups could identify someone. Individual ratings live with the individual and their coach.</p></div>';
   return h;
 }
 function mgrShared(){
