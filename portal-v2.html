@@ -963,7 +963,7 @@ async function addJournal(pid){
 }
 function sdrAssess(p){
   const asm = db.assessments.filter(function(x){ return x.personId === p.id; }).sort(function(a, b){ return a.takenOn < b.takenOn ? -1 : 1; });
-  let h = '<div class="card"><h2>Self-assessment</h2><p>Rate yourself honestly, then compare against your own previous scores — never against anyone else\'s.</p>';
+  let h = '<div class="card"><h2>Self-assessment</h2><p>Rate yourself honestly, then compare against your own previous scores.</p>';
   if (asm.length){
     h += asm.map(function(x){ return "<p><b style='color:var(--white)'>" + esc(x.takenOn) + ":</b> " + AREAS.map(function(a){ return a + " " + (x.scores[a] || "—"); }).join(" · ") + "</p>"; }).join("");
     if (asm.length > 1){
