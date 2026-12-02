@@ -410,11 +410,30 @@ function enterSDR(pid){
    are versioned — a material terms change asks again. */
 const TERMS_VERSION = "2026-12-02";
 let pendingEntry = null, pendingTermsKey = null;
+/* Live mode: confirmations are recorded server-side in Supabase
+   (terms_confirmations) — the browser record alone is not an audit
+   trail. serverTerms holds this user's confirmed gate keys for the
+   current terms version, fetched at sign-in. Demo mode keeps the
+   localStorage record. */
+let serverTerms = {};
+async function fetchServerTerms(){
+  serverTerms = {};
+  try {
+    const rows = await sbFetch("terms_confirmations?select=gate_key&terms_version=eq." + encodeURIComponent(TERMS_VERSION));
+    (rows || []).forEach(function(r){ serverTerms[r.gate_key] = true; });
+  } catch(e){ /* table missing or offline: gate will ask, record will fail safe */ }
+}
 function termsConfirmed(key){
+  if (MODE === "supabase") return !!serverTerms[key];
   try { const t = JSON.parse(localStorage.getItem("exoPortalV2Terms") || "{}"); return !!t[key + "|" + TERMS_VERSION]; } catch(e){ return false; }
 }
 function termsRecord(key){
   try { const t = JSON.parse(localStorage.getItem("exoPortalV2Terms") || "{}"); t[key + "|" + TERMS_VERSION] = new Date().toISOString(); localStorage.setItem("exoPortalV2Terms", JSON.stringify(t)); } catch(e){}
+}
+async function termsRecordServer(key){
+  await sbFetch("terms_confirmations", { method: "POST", headers: { "Prefer": "resolution=ignore-duplicates" },
+    body: JSON.stringify({ user_id: sessionStorage.getItem("exoSbUser"), gate_key: key, terms_version: TERMS_VERSION }) });
+  serverTerms[key] = true;
 }
 function gateOrGo(key, fn){
   if (termsConfirmed(key)){ fn(); return; }
@@ -430,9 +449,13 @@ function renderTermsGate(){
     + ' <button class="action small quiet" onclick="exitRole()">Back</button>'
     + "</div>");
 }
-function confirmTerms(){
-  if (pendingTermsKey) termsRecord(pendingTermsKey);
-  const fn = pendingEntry; pendingEntry = null; pendingTermsKey = null;
+async function confirmTerms(){
+  const key = pendingTermsKey, fn = pendingEntry;
+  if (key && MODE === "supabase"){
+    try { await termsRecordServer(key); }
+    catch(e){ alert("Your confirmation could not be recorded — check your connection and try again. (" + e.message + ")"); return; }
+  } else if (key) termsRecord(key);
+  pendingEntry = null; pendingTermsKey = null;
   if (fn) fn();
 }
 function backFromTerms(){ if (pendingEntry) renderTermsGate(); else renderEntry(); }
@@ -474,7 +497,7 @@ async function sbSignIn(){
     const profs = await sbFetch("profiles?select=*&id=eq." + data.user.id);
     if (!profs || !profs.length) throw new Error("No portal profile for this login yet — ask the coach to set one up.");
     const prof = toCamel(profs[0]);
-    await loadData(); mergeRatings();
+    await loadData(); mergeRatings(); await fetchServerTerms();
     if (prof.role === "coach"){ session = { role:"coach", personId:null, teamId:null, name: prof.displayName }; renderCoach(); }
     else if (prof.role === "manager"){ session = { role:"manager", personId:null, teamId: prof.teamId, name: prof.displayName }; gateOrGo("manager", renderManager); }
     else { const me = db.people.find(function(p){ return p.userId === prof.id; }); if (!me) throw new Error("No person record linked to this login yet."); session = { role:"sdr", personId: me.id, teamId: null, name: prof.displayName }; gateOrGo("sdr:" + me.id, renderSDR); }
@@ -1107,11 +1130,11 @@ async function boot(){
         const profs = await sbFetch("profiles?select=*&id=eq." + sessionStorage.getItem("exoSbUser"));
         if (profs && profs.length){
           const prof = toCamel(profs[0]);
-          await loadData(); mergeRatings();
+          await loadData(); mergeRatings(); await fetchServerTerms();
           if (prof.role === "coach"){ session = { role:"coach", personId:null, teamId:null, name: prof.displayName }; renderCoach(); return; }
-          if (prof.role === "manager"){ session = { role:"manager", personId:null, teamId: prof.teamId, name: prof.displayName }; renderManager(); return; }
+          if (prof.role === "manager"){ session = { role:"manager", personId:null, teamId: prof.teamId, name: prof.displayName }; gateOrGo("manager", renderManager); return; }
           const me = db.people.find(function(p){ return p.userId === prof.id; });
-          if (me){ session = { role:"sdr", personId: me.id, teamId: null, name: prof.displayName }; renderSDR(); return; }
+          if (me){ session = { role:"sdr", personId: me.id, teamId: null, name: prof.displayName }; gateOrGo("sdr:" + me.id, renderSDR); return; }
         }
       } catch(e){ /* fall through to sign-in */ }
     }
