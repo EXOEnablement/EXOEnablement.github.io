@@ -382,15 +382,79 @@ function renderEntry(){
     + "</div>"
     + '<p class="muted-note" style="text-align:center;">Demo data is fictional and lives only in this browser. <a href="#" onclick="resetDemo();return false;">Reset demo data</a></p>';
 }
-function resetDemo(){ try { localStorage.removeItem("exoPortalV2Demo"); } catch(e){} db = seedData(); mergeRatings(); saveDemo(); renderEntry(); }
+function resetDemo(){ try { localStorage.removeItem("exoPortalV2Demo"); localStorage.removeItem("exoPortalV2Terms"); } catch(e){} db = seedData(); mergeRatings(); saveDemo(); renderEntry(); }
 function exitRole(){ if (MODE === "supabase"){ sessionStorage.removeItem("exoSbToken"); } renderEntry(); }
 function enterCoach(){ session = { role:"coach", personId:null, teamId:null, name:"Nick (Coach)" }; renderCoach(); }
 function enterManager(){
-  if (db.manager){ session = { role:"manager", personId:null, teamId: db.manager.teamId, name: db.manager.name }; }
-  else { const t = db.teams[0]; session = { role:"manager", personId:null, teamId: t ? t.id : null, name:"Team Manager" }; }
-  renderManager();
+  const go = function(){
+    if (db.manager){ session = { role:"manager", personId:null, teamId: db.manager.teamId, name: db.manager.name }; }
+    else { const t = db.teams[0]; session = { role:"manager", personId:null, teamId: t ? t.id : null, name:"Team Manager" }; }
+    renderManager();
+  };
+  gateOrGo("manager", go);
 }
-function enterSDR(pid){ const p = personById(pid); session = { role:"sdr", personId: pid, teamId: null, name: p ? p.name : "SDR" }; renderSDR(); }
+function enterSDR(pid){
+  const go = function(){ const p = personById(pid); session = { role:"sdr", personId: pid, teamId: null, name: p ? p.name : "SDR" }; renderSDR(); };
+  gateOrGo("sdr:" + pid, go);
+}
+
+/* ---------------- terms gate ------------------------------------------ */
+/* Nick's rule (2026-12-02): minimise on-screen text. Everything essential
+   lives on the terms page; reading it is optional, but ticking to confirm
+   "I have read and agree" is essential before proceeding. Confirmations
+   are versioned — a material terms change asks again. */
+const TERMS_VERSION = "2026-12-02";
+let pendingEntry = null, pendingTermsKey = null;
+function termsConfirmed(key){
+  try { const t = JSON.parse(localStorage.getItem("exoPortalV2Terms") || "{}"); return !!t[key + "|" + TERMS_VERSION]; } catch(e){ return false; }
+}
+function termsRecord(key){
+  try { const t = JSON.parse(localStorage.getItem("exoPortalV2Terms") || "{}"); t[key + "|" + TERMS_VERSION] = new Date().toISOString(); localStorage.setItem("exoPortalV2Terms", JSON.stringify(t)); } catch(e){}
+}
+function gateOrGo(key, fn){
+  if (termsConfirmed(key)){ fn(); return; }
+  pendingEntry = fn; pendingTermsKey = key; renderTermsGate();
+}
+function renderTermsGate(){
+  const app = document.getElementById("app");
+  app.innerHTML = '<div class="card" style="max-width:520px;margin:26px auto;">'
+    + "<h2>Before you go in</h2>"
+    + "<p>Everything essential — what is held on you, who can see it, and how it is used — is in the portal terms.</p>"
+    + '<p><button class="action small quiet" onclick="renderTermsPage()">Read the terms</button></p>'
+    + '<label style="display:flex;gap:10px;align-items:flex-start;margin:20px 0 16px;"><input type="checkbox" id="terms-tick" style="margin-top:4px;" onchange="document.getElementById(\'terms-go\').disabled = !this.checked;"> <span>I confirm I have read and agree to the Portal Terms &amp; Privacy Notice.</span></label>'
+    + '<button class="action" id="terms-go" disabled onclick="confirmTerms()">Continue</button>'
+    + ' <button class="action small quiet" onclick="exitRole()">Back</button>'
+    + "</div>";
+}
+function confirmTerms(){
+  if (pendingTermsKey) termsRecord(pendingTermsKey);
+  const fn = pendingEntry; pendingEntry = null; pendingTermsKey = null;
+  if (fn) fn();
+}
+function backFromTerms(){ if (pendingEntry) renderTermsGate(); else renderEntry(); }
+function renderTermsPage(){
+  const app = document.getElementById("app");
+  app.innerHTML = '<div class="card" style="max-width:760px;margin:26px auto;">'
+    + "<h2>Portal Terms &amp; Privacy Notice</h2>"
+    + '<p class="muted-note">Version: 2 December 2026. Run by EXO Enablement (Nick Freeman, sole trader). Questions or requests about your data: nick@exoenablement.com — answered within five working days.</p>'
+    + "<h3>What the portal holds</h3>"
+    + "<p>Your programme record: stage progress and checklists, artefacts you submit and the feedback on them, gate outcomes, your focus skill and its ratings, session notes, tasks and self-assessments — and, for SDRs, a private journal and a Trust Heatmap worksheet. For managers: your team's record, your reinforcement log and your reflections. For Track C learners: your certification state.</p>"
+    + "<h3>Who sees what</h3>"
+    + "<p><b>You</b> can see everything held on you, except your coach's private working notes from sessions. Everything written <i>to</i> you, you can read.</p>"
+    + "<p><b>Your coach</b> sees your programme record, including your heatmap worksheet — but never your journal. The database returns no journal entries to the coach's login at all.</p>"
+    + "<p><b>Your manager</b> sees your stage progress, gate outcomes, artefacts your coach has marked as shared, and team averages. Your manager never sees your journal, your session notes, your individual ratings, self-assessments or heatmap scores.</p>"
+    + "<h3>How your data is used</h3>"
+    + "<p>For your coaching, first. Then <b>benchmarking, reporting and processing</b>: reporting on progress — yours, your team's and the programme's — and benchmarking how teams and cohorts compare. Where EXO benchmarks across different clients' teams, the data is anonymised first: no individual and no team is identifiable. And <b>gamification</b>: progress levels, and league tables within a team or cohort, built from programme measures such as stage progress and gate outcomes. A league table never contains journal entries, session notes or individual heatmap scores.</p>"
+    + "<p>Your data is never used for marketing, never sold, and never used to train AI. No call recordings are stored in this portal, and no AI tool processes portal data.</p>"
+    + "<h3>How long it is kept</h3>"
+    + "<p>At the end of your programme you are offered a copy of your journal and your portfolio; journal entries are then deleted and never retained in any form. Your login is deleted within 30 days of the programme ending. The rest of your coaching record is kept and deleted on the retention schedule your coach can share in full.</p>"
+    + "<h3>Your rights</h3>"
+    + "<p>You can ask to see, correct or delete what is held on you at any time — email the address above. If anything in these terms does not match what you experience in the portal, say so: that means something is broken, not that the terms changed quietly.</p>"
+    + "<h3>Changes</h3>"
+    + "<p>If these terms change materially, you will be asked to confirm the new version before you continue.</p>"
+    + '<p style="margin-top:22px;"><button class="action" onclick="backFromTerms()">Back</button></p>'
+    + "</div>";
+}
 async function sbSignIn(){
   const email = document.getElementById("auth-email").value.trim();
   const pw = document.getElementById("auth-pass").value;
@@ -409,8 +473,8 @@ async function sbSignIn(){
     const prof = toCamel(profs[0]);
     await loadData();
     if (prof.role === "coach"){ session = { role:"coach", personId:null, teamId:null, name: prof.displayName }; renderCoach(); }
-    else if (prof.role === "manager"){ session = { role:"manager", personId:null, teamId: prof.teamId, name: prof.displayName }; renderManager(); }
-    else { const me = db.people.find(function(p){ return p.userId === prof.id; }); if (!me) throw new Error("No person record linked to this login yet."); session = { role:"sdr", personId: me.id, teamId: null, name: prof.displayName }; renderSDR(); }
+    else if (prof.role === "manager"){ session = { role:"manager", personId:null, teamId: prof.teamId, name: prof.displayName }; gateOrGo("manager", renderManager); }
+    else { const me = db.people.find(function(p){ return p.userId === prof.id; }); if (!me) throw new Error("No person record linked to this login yet."); session = { role:"sdr", personId: me.id, teamId: null, name: prof.displayName }; gateOrGo("sdr:" + me.id, renderSDR); }
   } catch(e){ msg.textContent = e.message; }
 }
 
