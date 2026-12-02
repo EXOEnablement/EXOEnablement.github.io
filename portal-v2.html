@@ -9,6 +9,7 @@
 <style>
   :root { --bg:#140109; --panel:#2A0208; --panel2:#20030B; --burgundy:#5A0A13; --gold:#BFA25E; --white:#FFFFFF; --muted:#D8CFC8; --line: rgba(191,162,94,.28); }
   * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
   body { background:var(--bg); color:var(--white); font-family: Georgia, 'Times New Roman', serif; line-height:1.55; }
   .wrap { max-width: 1080px; margin:0 auto; padding: 30px 20px 64px; }
   header.pagehead { text-align:center; margin-bottom: 6px; }
@@ -18,19 +19,23 @@
   h2 { font-weight: normal; color: var(--gold); font-size: 22px; margin-bottom: 8px; }
   h3 { font-weight: normal; color: var(--white); font-size: 18px; margin-bottom: 6px; }
   nav.tabs { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin: 22px 0 8px; }
-  nav.tabs button { background:transparent; border:1px solid var(--burgundy); color:var(--muted); padding:9px 15px; font-family:inherit; font-size:15px; cursor:pointer; }
+  nav.tabs button { background:transparent; border:1px solid var(--burgundy); color:var(--muted); padding:10px 16px; min-height:40px; font-family:inherit; font-size:15px; cursor:pointer; }
   nav.tabs button.active { border-color:var(--gold); color:var(--gold); }
+  .spacebar { position: sticky; top: var(--navh, 71px); z-index: 40; background: rgba(20,1,9,.97); border-bottom: 1px solid var(--line); margin: 0 -6px 4px; padding: 4px 6px 0; }
+  .spacebar .whoami { margin-top: 4px; }
+  .spacebar nav.tabs { margin: 10px 0 8px; }
   section.view { display:none; margin-top: 16px; }
-  section.view.active { display:block; }
+  section.view.active { display:block; animation: viewIn .18s ease-out; }
+  @keyframes viewIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
   .card { border:1px solid var(--burgundy); background:var(--panel); padding:18px; margin-bottom:16px; }
   .card p, .card li, label { color:var(--muted); font-size:15px; }
   .grid { display:flex; flex-wrap:wrap; gap:16px; }
   .grid .card { flex:1 1 300px; }
   .stat b { display:block; color:var(--gold); font-size:30px; font-weight:normal; }
   input, select, textarea { width:100%; background:var(--bg); border:1px solid var(--burgundy); color:var(--white); padding:9px; font-family:inherit; font-size:15px; margin:5px 0 12px; }
-  button.action { background:transparent; border:1px solid var(--gold); color:var(--gold); padding:10px 20px; font-family:inherit; font-size:15px; cursor:pointer; }
+  button.action { background:transparent; border:1px solid var(--gold); color:var(--gold); padding:10px 20px; min-height:42px; font-family:inherit; font-size:15px; cursor:pointer; }
   button.action:hover { background:var(--gold); color:var(--bg); }
-  button.small { padding:4px 10px; font-size:13px; }
+  button.small { padding:7px 12px; font-size:13px; min-height:36px; }
   button.quiet { border-color:var(--burgundy); color:var(--muted); }
   .tag { display:inline-block; border:1px solid var(--gold); color:var(--gold); padding:1px 8px; font-size:12px; margin-left:8px; vertical-align: middle; }
   .tag.private { border-color:#888; color:#bbb; }
@@ -58,8 +63,8 @@
   .rowflex { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
   .rowflex > * { margin: 0; }
   .half { flex: 1 1 240px; }
-  .checkline { display:block; padding: 5px 0; color: var(--muted); font-size: 15px; }
-  .checkline input { width:auto; margin-right: 8px; }
+  .checkline { display:block; padding: 8px 0; color: var(--muted); font-size: 15px; cursor:pointer; }
+  .checkline input { width:18px; height:18px; margin-right: 8px; vertical-align: -3px; }
   .stagehead { border-top: 1px solid var(--burgundy); padding-top: 12px; margin-top: 12px; }
   .whoami { text-align:center; color:var(--muted); font-size:14px; margin-top: 8px; }
   .whoami b { color: var(--white); font-weight: normal; }
@@ -69,7 +74,7 @@
   .topnav .brand img { height: 42px; width: auto; display: block; max-width: none; }
   nav.main { display: flex; gap: 34px; margin-left: auto; position: relative; align-items: baseline; }
   nav.main .navitem { color: var(--white); font-family: Georgia, 'Times New Roman', serif; font-size: 16.5px; text-decoration: none; padding: 6px 2px; }
-  @media (max-width: 720px) { nav.main { gap: 18px; } h1 { font-size: 25px; } .wrap { padding: 22px 14px 48px; } }
+  @media (max-width: 720px) { nav.main { gap: 18px; } h1 { font-size: 25px; } .wrap { padding: 22px 14px 48px; } nav.tabs { gap:6px; } nav.tabs button { padding: 9px 12px; font-size: 14px; } .spacebar { margin: 0 -2px 4px; padding: 4px 2px 0; } }
 </style>
 </head>
 <body>
@@ -358,18 +363,18 @@ function renderEntry(){
   session = { role:null, personId:null, teamId:null, name:null };
   const app = document.getElementById("app");
   if (MODE === "supabase"){
-    app.innerHTML = '<div class="card" style="max-width:520px;margin:26px auto;">'
+    applyView("entry", '<div class="card" style="max-width:520px;margin:26px auto;">'
       + "<h2>Sign in</h2><p>Use the login you were given. What you can see is set by your role — enforced by the database, not by this page.</p>"
       + '<label>Email<input id="auth-email" type="email" autocomplete="username"></label>'
       + '<label>Password<input id="auth-pass" type="password" autocomplete="current-password"></label>'
       + '<button class="action" onclick="sbSignIn()">Sign in</button>'
-      + '<p class="muted-note" id="auth-msg"></p></div>';
+      + '<p class="muted-note" id="auth-msg"></p></div>');
     return;
   }
   const sdrButtons = db.people.map(function(p){
     return '<button class="action small quiet" style="margin:0 6px 8px 0;" onclick="enterSDR(\'' + p.id + '\')">' + esc(p.name.replace(" (fictional)","")) + "</button>";
   }).join("");
-  app.innerHTML = '<div class="doors">'
+  applyView("entry", '<div class="doors">'
     + '<div class="door"><h2>Coach</h2><h3>The coach workspace</h3><p class="who">For Nick — the coach.</p>'
     + "<p>Everything: people and cohorts across all three tracks, the gates queue, session records at every privacy tier you are entitled to, heatmap worksheets, and the aggregate buyer report.</p>"
     + '<div class="action"><button class="action" onclick="enterCoach()">Enter as coach</button></div></div>'
@@ -380,7 +385,7 @@ function renderEntry(){
     + "<p>Your journey, your focus skill, your portfolio, your journal, your own heatmap reflection. This space is yours — it is not a surveillance feed, and you can see everything it holds on you.</p>"
     + '<div class="action"><p style="margin-bottom:8px;">View as:</p>' + sdrButtons + "</div></div>"
     + "</div>"
-    + '<p class="muted-note" style="text-align:center;">Demo data is fictional and lives only in this browser. <a href="#" onclick="resetDemo();return false;">Reset demo data</a></p>';
+    + '<p class="muted-note" style="text-align:center;">Demo data is fictional and lives only in this browser. <a href="#" onclick="resetDemo();return false;">Reset demo data</a></p>');
 }
 function resetDemo(){ try { localStorage.removeItem("exoPortalV2Demo"); localStorage.removeItem("exoPortalV2Terms"); } catch(e){} db = seedData(); mergeRatings(); saveDemo(); renderEntry(); }
 function exitRole(){ if (MODE === "supabase"){ sessionStorage.removeItem("exoSbToken"); } renderEntry(); }
@@ -416,15 +421,14 @@ function gateOrGo(key, fn){
   pendingEntry = fn; pendingTermsKey = key; renderTermsGate();
 }
 function renderTermsGate(){
-  const app = document.getElementById("app");
-  app.innerHTML = '<div class="card" style="max-width:520px;margin:26px auto;">'
+  applyView("gate", '<div class="card" style="max-width:520px;margin:26px auto;">'
     + "<h2>Before you go in</h2>"
     + "<p>Everything essential — what is held on you, who can see it, and how it is used — is in the portal terms.</p>"
     + '<p><button class="action small quiet" onclick="renderTermsPage()">Read the terms</button></p>'
     + '<label style="display:flex;gap:10px;align-items:flex-start;margin:20px 0 16px;"><input type="checkbox" id="terms-tick" style="margin-top:4px;" onchange="document.getElementById(\'terms-go\').disabled = !this.checked;"> <span>I confirm I have read and agree to the Portal Terms &amp; Privacy Notice.</span></label>'
     + '<button class="action" id="terms-go" disabled onclick="confirmTerms()">Continue</button>'
     + ' <button class="action small quiet" onclick="exitRole()">Back</button>'
-    + "</div>";
+    + "</div>");
 }
 function confirmTerms(){
   if (pendingTermsKey) termsRecord(pendingTermsKey);
@@ -433,8 +437,7 @@ function confirmTerms(){
 }
 function backFromTerms(){ if (pendingEntry) renderTermsGate(); else renderEntry(); }
 function renderTermsPage(){
-  const app = document.getElementById("app");
-  app.innerHTML = '<div class="card" style="max-width:760px;margin:26px auto;">'
+  applyView("terms", '<div class="card" style="max-width:760px;margin:26px auto;">'
     + "<h2>Portal Terms &amp; Privacy Notice</h2>"
     + '<p class="muted-note">Version: 2 December 2026. Run by EXO Enablement (Nick Freeman, sole trader). Questions or requests about your data: nick@exoenablement.com — answered within five working days.</p>'
     + "<h3>What the portal holds</h3>"
@@ -453,7 +456,7 @@ function renderTermsPage(){
     + "<h3>Changes</h3>"
     + "<p>If these terms change materially, you will be asked to confirm the new version before you continue.</p>"
     + '<p style="margin-top:22px;"><button class="action" onclick="backFromTerms()">Back</button></p>'
-    + "</div>";
+    + "</div>");
 }
 async function sbSignIn(){
   const email = document.getElementById("auth-email").value.trim();
@@ -487,6 +490,34 @@ function tabsBar(tabs, active, fn){
     return '<button data-tab="' + t.id + '" class="' + (t.id === active ? "active" : "") + '" onclick="' + fn + '(\'' + t.id + '\')">' + t.label + "</button>";
   }).join("") + "</nav>";
 }
+/* Clunk fix (2026-12-02): every render used to swap #app and throw the user
+   back to the top of the page. applyView restores the scroll position when
+   the re-render is the same view (an action inside it), and starts at the
+   top only when the view actually changes. spacebar keeps the who-bar and
+   tabs stuck under the site nav so long pages never lose their navigation. */
+let lastViewKey = null;
+function applyView(key, html){
+  const y = window.scrollY || 0;
+  document.getElementById("app").innerHTML = html;
+  if (lastViewKey === key) window.scrollTo(0, y); else window.scrollTo(0, 0);
+  lastViewKey = key;
+}
+function spacebar(tabs, active, fn){
+  return '<div class="spacebar">' + whoBar() + tabsBar(tabs, active, fn) + "</div>";
+}
+function syncNavOffset(){
+  const n = document.querySelector("header.topnav");
+  if (n) document.documentElement.style.setProperty("--navh", n.offsetHeight + "px");
+}
+window.addEventListener("resize", syncNavOffset);
+/* Settings (2026-12-02): every participant space gets a data-access route —
+   a mailto to the data contact, per the GDPR pack rights section. */
+function settingsView(){
+  const subject = encodeURIComponent("Portal data request");
+  const body = encodeURIComponent("Name: " + (session.name || "").replace(" (fictional)", "") + "\nRole: " + (session.role || "") + "\n\nI am requesting a copy of my portal data.");
+  return '<div class="card"><h2>Settings</h2>'
+    + '<p><a href="mailto:nick@exoenablement.com?subject=' + subject + "&amp;body=" + body + '">Request my data</a> — opens an email to EXO asking for a copy of everything the portal holds on you.</p></div>';
+}
 function artefactStatusTag(a){
   if (a.status === "reviewed") return '<span class="tag">reviewed</span>';
   if (a.status === "submitted") return '<span class="tag">submitted — awaiting gate</span>';
@@ -506,7 +537,7 @@ let coachTab = "dashboard", coachPerson = null;
 function coachGo(tab){ coachTab = tab; renderCoach(); }
 function renderCoach(){
   const tabs = [ {id:"dashboard",label:"Dashboard"}, {id:"gates",label:"Gates Queue"}, {id:"people",label:"People & Cohorts"}, {id:"sessions",label:"Sessions & Tasks"}, {id:"report",label:"Buyer Report"}, {id:"data",label:"Data"} ];
-  let html = whoBar() + tabsBar(tabs, coachTab, "coachGo") + '<section class="view active">';
+  let html = spacebar(tabs, coachTab, "coachGo") + '<section class="view active">';
   if (coachTab === "dashboard") html += coachDashboard();
   if (coachTab === "gates") html += coachGates();
   if (coachTab === "people") html += coachPeople();
@@ -514,7 +545,7 @@ function renderCoach(){
   if (coachTab === "report") html += coachReport();
   if (coachTab === "data") html += coachData();
   html += "</section>";
-  document.getElementById("app").innerHTML = html;
+  applyView("coach:" + coachTab + ":" + (coachPerson || ""), html);
 }
 function coachDashboard(){
   const awaiting = db.gates.filter(function(g){ return g.status === "awaiting"; });
@@ -699,6 +730,7 @@ function coachPersonDetail(p){
     + (res.length ? res.map(function(x){ return "<li><b style='color:var(--white)'>" + esc(x.title) + "</b>" + (x.link ? ' — <a href="' + esc(x.link) + '" target="_blank" rel="noopener">open</a>' : "") + "<br>" + esc(x.why || "") + "</li>"; }).join("") : "<li>None assigned.</li>")
     + '</ul><label>Title<input id="pr-title"></label><label>Link<input id="pr-link"></label><label>Why this, why now<input id="pr-why"></label>'
     + '<button class="action" onclick="addResourceFor(\'' + p.id + '\')">Assign resource</button></div>';
+  h += '<p style="margin-top:4px;"><a href="#" onclick="coachPerson=null;renderCoach();return false;">← All people</a></p>';
   return h;
 }
 async function setStage(pid){ const p = personById(pid); p.stageIndex = parseInt(document.getElementById("pd-stage").value, 10); await commit("people", p); renderCoach(); }
@@ -847,13 +879,14 @@ let mgrTab = "overview";
 function mgrGo(tab){ mgrTab = tab; renderManager(); }
 function teamPeople(){ return db.people.filter(function(p){ const c = cohortById(p.cohortId); return c && c.teamId === session.teamId; }); }
 function renderManager(){
-  const tabs = [ {id:"overview",label:"Team Overview"}, {id:"shared",label:"Shared Artefacts"}, {id:"reinforce",label:"Reinforcement"} ];
-  let html = whoBar() + tabsBar(tabs, mgrTab, "mgrGo") + '<section class="view active">';
+  const tabs = [ {id:"overview",label:"Team Overview"}, {id:"shared",label:"Shared Artefacts"}, {id:"reinforce",label:"Reinforcement"}, {id:"settings",label:"Settings"} ];
+  let html = spacebar(tabs, mgrTab, "mgrGo") + '<section class="view active">';
   if (mgrTab === "overview") html += mgrOverview();
   if (mgrTab === "shared") html += mgrShared();
   if (mgrTab === "reinforce") html += mgrReinforce();
+  if (mgrTab === "settings") html += settingsView();
   html += "</section>";
-  document.getElementById("app").innerHTML = html;
+  applyView("manager:" + mgrTab, html);
 }
 function mgrOverview(){
   const people = teamPeople();
@@ -927,12 +960,12 @@ function sdrGo(tab){ sdrTab = tab; renderSDR(); }
 function renderSDR(){
   const p = personById(session.personId);
   if (!p){ renderEntry(); return; }
-  const tabs = [ {id:"journey",label:"My Journey"}, {id:"focus",label:"My Focus"}, {id:"portfolio",label:"My Portfolio"}, {id:"activity",label:"Sessions, Tasks & Journal"}, {id:"assess",label:"Self-Assessment"}, {id:"heatmap",label:"My Heatmap Reflection"}, {id:"resources",label:"My Resources"} ];
-  let html = whoBar() + '<div class="card" style="text-align:center;"><h2 style="color:var(--white);">' + esc(p.name) + " " + lvlBadge(p) + "</h2><p>"
+  const tabs = [ {id:"journey",label:"My Journey"}, {id:"focus",label:"My Focus"}, {id:"portfolio",label:"My Portfolio"}, {id:"activity",label:"Sessions, Tasks & Journal"}, {id:"assess",label:"Self-Assessment"}, {id:"heatmap",label:"My Heatmap Reflection"}, {id:"resources",label:"My Resources"}, {id:"settings",label:"Settings"} ];
+  let html = spacebar(tabs, sdrTab, "sdrGo") + '<div class="card" style="text-align:center;"><h2 style="color:var(--white);">' + esc(p.name) + " " + lvlBadge(p) + "</h2><p>"
     + esc(cohortById(p.cohortId).name) + " · " + esc(stageOf(p).name) + " · journey " + journeyPct(p) + "%</p>"
     + '<div class="bar" style="max-width:520px;margin:8px auto;"><div style="width:' + journeyPct(p) + '%"></div></div>'
     + (p.certStatus ? "<p>Certification: <b style='color:var(--white)'>" + esc(p.certStatus) + "</b>" + (p.certRef ? " · " + esc(p.certRef) : "") + "</p>" : "") + "</div>"
-    + tabsBar(tabs, sdrTab, "sdrGo") + '<section class="view active">';
+    + '<section class="view active">';
   if (sdrTab === "journey") html += sdrJourney(p);
   if (sdrTab === "focus") html += sdrFocus(p);
   if (sdrTab === "portfolio") html += sdrPortfolio(p);
@@ -940,8 +973,9 @@ function renderSDR(){
   if (sdrTab === "assess") html += sdrAssess(p);
   if (sdrTab === "heatmap") html += sdrHeatmap(p);
   if (sdrTab === "resources") html += sdrResources(p);
+  if (sdrTab === "settings") html += settingsView();
   html += "</section>";
-  document.getElementById("app").innerHTML = html;
+  applyView("sdr:" + session.personId + ":" + sdrTab, html);
 }
 function sdrJourney(p){
   const t = trackOf(p);
@@ -1066,6 +1100,7 @@ function sdrResources(p){
 /* ---------------- boot --------------------------------------------------- */
 async function boot(){
   renderBanner();
+  syncNavOffset();
   if (MODE === "supabase"){
     if (sbToken()){
       try {
