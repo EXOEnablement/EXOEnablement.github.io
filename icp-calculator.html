@@ -8,24 +8,26 @@
 <style>
   :root { --bg:#140109; --burgundy:#5A0A13; --gold:#BFA25E; --white:#FFFFFF; --muted:#D8CFC8; }
   * { margin:0; padding:0; box-sizing:border-box; }
-  body { background:var(--bg); color:var(--white); font-family: Georgia, 'Times New Roman', serif; line-height:1.6; }
+  body { background:var(--bg); color:var(--white); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; line-height:1.6; }
   .wrap { max-width: 880px; margin: 0 auto; padding: 48px 24px 64px; }
   .brand { color:var(--gold); letter-spacing: 0.35em; font-size: 14px; text-transform: uppercase; }
   .brand a { color:var(--gold); text-decoration:none; }
-  h1 { font-size: 38px; line-height:1.15; margin: 18px 0 14px; font-weight: normal; }
+  h1 { font-size: 38px; line-height:1.15; margin: 18px 0 14px; font-weight: 650; letter-spacing: -0.01em; }
   h1 span { color: var(--gold); }
   .lede { font-size: 19px; color: var(--muted); max-width: 660px; }
-  fieldset { border: 1px solid var(--burgundy); padding: 20px; margin-top: 24px; }
-  legend { color: var(--gold); padding: 0 8px; font-size: 18px; }
+  fieldset { border: 1px solid rgba(191,162,94,.28); border-radius: 12px; background: linear-gradient(180deg,#2A0208,#20030B); padding: 24px; margin-top: 24px; }
+  legend { color: var(--gold); padding: 0 8px; font-size: 17px; font-weight: 600; letter-spacing: .02em; }
   .q { margin: 14px 0 20px; }
   .q p { color: var(--white); font-size: 17px; margin-bottom: 8px; }
-  label { display:block; color: var(--muted); font-size: 16px; padding: 6px 10px; cursor: pointer; }
-  label:hover { background: #2a0208; }
-  input[type=radio] { accent-color: var(--gold); margin-right: 8px; }
-  input[type=text], input[type=email], textarea { width:100%; background:#2a0208; border:1px solid var(--burgundy); color:var(--white); padding:10px; font-family:inherit; font-size:16px; margin:6px 0 14px; }
-  button, .cta { display:inline-block; margin-top: 20px; padding: 14px 28px; background: transparent; border: 1px solid var(--gold); color: var(--gold); font-size: 17px; font-family: inherit; cursor: pointer; text-decoration:none; }
-  button:hover, .cta:hover { background: var(--gold); color: var(--bg); }
-  #result { display:none; border: 1px solid var(--gold); padding: 24px; margin-top: 32px; }
+  label { display:block; color: var(--muted); font-size: 16px; padding: 9px 12px; margin: 4px 0; border: 1px solid rgba(191,162,94,.14); border-radius: 8px; cursor: pointer; transition: all .15s ease; }
+  label:has(input:checked) { border-color: var(--gold); color: var(--white); background: rgba(191,162,94,.07); }
+  label:hover { background: #2a0208; border-color: rgba(191,162,94,.4); }
+  input[type=radio] { accent-color: var(--gold); margin-right: 8px; width: 17px; height: 17px; vertical-align: -3px; }
+  input[type=text], input[type=email], textarea { width:100%; background:#1B0105; border:1px solid rgba(191,162,94,.28); border-radius:8px; color:var(--white); padding:11px 12px; font-family:inherit; font-size:16px; margin:6px 0 14px; }
+  input[type=text]:focus, input[type=email]:focus, textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(191,162,94,.18); outline: none; }
+  button, .cta { display:inline-block; margin-top: 20px; padding: 14px 30px; background: var(--gold); border: 1px solid var(--gold); border-radius: 8px; color: #1B0105; font-size: 17px; font-weight: 600; font-family: inherit; cursor: pointer; text-decoration:none; transition: background .15s ease; }
+  button:hover, .cta:hover { background: #D8BC7A; color: #1B0105; }
+  #result { display:none; border: 1px solid var(--gold); border-radius: 12px; padding: 24px; margin-top: 32px; }
   #result h2 { color: var(--gold); font-weight: normal; font-size: 26px; margin-bottom: 10px; }
   #result p, #result li { color: var(--muted); font-size: 17px; }
   #result ul { margin: 10px 0 6px 20px; }
@@ -36,7 +38,7 @@
   .topnav .inner { max-width: 1120px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; }
   .topnav .brand img { height: 42px; width: auto; display: block; max-width: none; }
   nav.main { display: flex; gap: 34px; margin-left: auto; position: relative; align-items: baseline; }
-  nav.main .navitem { color: var(--white); font-family: Georgia, 'Times New Roman', serif; font-size: 16.5px; text-decoration: none; padding: 6px 2px; }
+  nav.main .navitem { color: var(--white); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 16.5px; text-decoration: none; padding: 6px 2px; }
   nav.main button.navitem { background: none; border: none; cursor: pointer; margin: 0; }
   nav.main button.navitem:hover { background: none; color: var(--gold); }
   #glider { position: absolute; bottom: -6px; left: 0; height: 2px; width: 0; background: var(--gold); opacity: 0; transition: transform .38s cubic-bezier(.22,.8,.24,1), width .38s cubic-bezier(.22,.8,.24,1), opacity .25s; }
@@ -82,6 +84,7 @@
         </div>
       </div>
       <a class="navitem" href="./icp-calculator.html">Your team</a>
+      <a class="navitem" href="./about.html">Who I am</a>
       <a class="navitem" href="./contact.html">Contact</a>
       <a class="navitem" href="./login.html">Portal login</a>
       <a class="navitem" href="https://www.linkedin.com/in/nicholas-nick-freeman/">LinkedIn</a>

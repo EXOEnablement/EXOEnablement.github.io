@@ -8,7 +8,7 @@
 <style>
   :root { --bg:#140109; --burgundy:#5A0A13; --gold:#BFA25E; --white:#F5EEDD; --muted:#CDBB96; --line:rgba(191,162,94,.28); }
   * { margin:0; padding:0; box-sizing:border-box; }
-  body { background: radial-gradient(1100px 520px at 50% -120px, rgba(122,18,36,.38), rgba(20,1,9,0) 62%), radial-gradient(900px 600px at 85% 115%, rgba(191,162,94,.07), rgba(20,1,9,0) 60%), var(--bg); color:var(--white); font-family: Georgia, 'Times New Roman', serif; line-height:1.65; -webkit-font-smoothing:antialiased; }
+  body { background: radial-gradient(1100px 520px at 50% -120px, rgba(122,18,36,.38), rgba(20,1,9,0) 62%), radial-gradient(900px 600px at 85% 115%, rgba(191,162,94,.07), rgba(20,1,9,0) 60%), var(--bg); color:var(--white); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; line-height:1.65; -webkit-font-smoothing:antialiased; }
   .wrap { max-width: 980px; margin: 0 auto; padding: 76px 24px 84px; }
   .logo { display:block; width:230px; max-width:60vw; height:auto; margin: 0 auto 12px; }
   h1 { font-size: clamp(27px, 4.6vw, 44px); line-height:1.15; margin: 22px auto 10px; font-weight: normal; letter-spacing:.01em; text-align:center; white-space: nowrap; }
@@ -32,8 +32,11 @@
   .proof { display:flex; flex-wrap:wrap; gap: 18px; margin-top: 10px; }
   .proof div { flex: 1 1 170px; background: linear-gradient(180deg,#2B0410,#220309); border: 1px solid var(--line); padding: 22px 20px; box-shadow: 0 18px 44px rgba(0,0,0,.4); }
   .proof b { display:block; color: var(--gold); font-size: 32px; font-weight: normal; font-variant-numeric: tabular-nums; }
-  .cta { display:inline-block; margin-top: 24px; padding: 15px 32px; border: 1px solid var(--gold); color: var(--gold); text-decoration:none; font-size:17px; letter-spacing:.04em; }
-  .cta:hover { background: var(--gold); color: var(--bg); }
+  .cta { display:inline-block; margin-top: 24px; padding: 15px 32px; background: var(--gold); border: 1px solid var(--gold); border-radius: 8px; color: #1B0105; font-weight: 600; text-decoration:none; font-size:17px; letter-spacing:.02em; transition: background .15s ease; }
+  .cta:hover { background: #D8BC7A; color: #1B0105; }
+  .cta.ghost { background: transparent; color: var(--gold); }
+  .cta.ghost:hover { background: rgba(191,162,94,.1); color: var(--gold); }
+  .cta + .cta { margin-left: 14px; }
   footer { margin-top: 60px; color: var(--muted); font-size: 14px; }
   footer a { color: var(--gold); }
 
@@ -41,7 +44,7 @@
   .topnav .inner { max-width: 1120px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; }
   .topnav .brand img { height: 42px; width: auto; display: block; }
   nav.main { display: flex; gap: 34px; margin-left: auto; position: relative; align-items: baseline; }
-  nav.main .navitem { color: var(--white); font-family: Georgia, 'Times New Roman', serif; font-size: 16.5px; text-decoration: none; padding: 6px 2px; }
+  nav.main .navitem { color: var(--white); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 16.5px; text-decoration: none; padding: 6px 2px; }
   nav.main button.navitem { background: none; border: none; cursor: pointer; }
   #glider { position: absolute; bottom: -6px; left: 0; height: 2px; width: 0; background: var(--gold); opacity: 0; transition: transform .38s cubic-bezier(.22,.8,.24,1), width .38s cubic-bezier(.22,.8,.24,1), opacity .25s; }
   .panel { position: absolute; top: calc(100% + 16px); right: 0; width: 560px; max-width: 92vw; background: linear-gradient(180deg,#2B0410,#20030B); border: 1px solid var(--line); box-shadow: 0 30px 70px rgba(0,0,0,.55); padding: 10px; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .28s ease, transform .28s ease; }
@@ -122,13 +125,13 @@
 
   /* Homepage restructure — 2026-11-27: bento proof, stage pills, dark panel.
      Layout patterns only; all wording and branding are EXO's own. */
-  h1, h2, .subtitle { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+  h1, h2, .subtitle { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
   h1 { font-weight: 700; letter-spacing: -0.01em; }
   h2 { font-weight: 700; }
-  .eyebrow { font-size: 12px; letter-spacing: .3em; text-transform: uppercase; color: var(--gold); text-align: center; margin-bottom: 14px; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+  .eyebrow { font-size: 12px; letter-spacing: .3em; text-transform: uppercase; color: var(--gold); text-align: center; margin-bottom: 14px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
   .bento { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 54px auto 0; max-width: 920px; text-align: left; }
   .bento .cell { border: 1px solid var(--line); border-radius: 22px; padding: 24px 22px; background: linear-gradient(180deg,#2B0410,#220309); box-shadow: 0 18px 44px rgba(0,0,0,.35); }
-  .bento b { display: block; color: var(--gold); font-size: 36px; font-weight: 700; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums; margin-bottom: 6px; }
+  .bento b { display: block; color: var(--gold); font-size: 36px; font-weight: 700; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-variant-numeric: tabular-nums; margin-bottom: 6px; }
   .bento span { color: var(--white); font-weight: 700; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
   .bento .hero-stat { grid-column: span 2; background: linear-gradient(160deg, #7A1224, #5A0A13 60%, #40060D); }
   .bento .hero-stat b { font-size: 52px; }
@@ -139,17 +142,17 @@
 
   .stages { margin-top: 8px; }
   .stage-pills { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 0; }
-  .stage-pill { flex: 1 1 180px; display: flex; align-items: center; gap: 12px; padding: 13px 18px; border-radius: 999px; border: 1px solid var(--line); background: #220309; color: var(--white); font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 16px; cursor: pointer; text-align: left; }
+  .stage-pill { flex: 1 1 180px; display: flex; align-items: center; gap: 12px; padding: 13px 18px; border-radius: 999px; border: 1px solid var(--line); background: #220309; color: var(--white); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 16px; cursor: pointer; text-align: left; }
   .stage-pill .num { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: var(--white); color: #1B0105; font-size: 12.5px; font-weight: 700; flex: none; }
   .stage-pill.active { background: var(--gold); color: #1B0105; border-color: var(--gold); }
   .stage-pill.active .num { background: #1B0105; color: var(--gold); }
   .stage-panel { margin-top: 18px; border: 1px solid var(--line); border-radius: 26px; background: linear-gradient(180deg,#2B0410,#220309); padding: 34px 36px; box-shadow: 0 18px 44px rgba(0,0,0,.4); display: none; }
   .stage-panel.active { display: block; }
-  .stage-panel h3 { color: var(--white); font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 25px; font-weight: 700; margin-bottom: 10px; }
+  .stage-panel h3 { color: var(--white); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 25px; font-weight: 700; margin-bottom: 10px; }
   .stage-panel p { font-size: 17px; max-width: 68ch; }
   .stage-panel ul { margin-top: 14px; }
-  .stage-panel li { border-bottom: none; padding: 5px 0; font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; }
-  .stage-panel .tag { display: inline-block; margin-top: 18px; padding: 7px 14px; border-radius: 999px; background: rgba(191,162,94,.14); color: var(--gold); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+  .stage-panel li { border-bottom: none; padding: 5px 0; font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  .stage-panel .tag { display: inline-block; margin-top: 18px; padding: 7px 14px; border-radius: 999px; background: rgba(191,162,94,.14); color: var(--gold); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
 
   .darkpanel { margin-top: 70px; border-radius: 36px; background: radial-gradient(rgba(191,162,94,.20) 1.2px, transparent 1.3px) 0 0/26px 26px, linear-gradient(165deg,#2B0410,#16010A 70%); border: 1px solid var(--line); padding: 52px 48px; box-shadow: 0 24px 60px rgba(0,0,0,.5); }
   .darkpanel h2 { color: var(--white); font-size: 34px; margin: 0 0 14px; }
@@ -285,25 +288,7 @@
 })();
 </script>
 
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js"></script>
-<script>
-(function(){
-  if (!window.gsap || !window.ScrollTrigger) return;
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  gsap.registerPlugin(ScrollTrigger);
-  gsap.from('.plaque', {y: 28, opacity: 0, duration: 0.9, ease: 'power3.out'});
-  gsap.from('.hero h1, .hero .subtitle, .hero .lede, .hero .cta', {y: 18, opacity: 0, duration: 0.8, stagger: 0.09, ease: 'power3.out', delay: 0.15, clearProps: 'all'});
-  gsap.utils.toArray('.bento .cell').forEach(function(el, i){
-    gsap.from(el, {y: 30, opacity: 0, duration: 0.7, ease: 'power3.out', delay: (i % 4) * 0.07, clearProps: 'all',
-      scrollTrigger: {trigger: el, start: 'top 88%'}});
-  });
-  gsap.utils.toArray('.stage-pills, .darkpanel, .cards2 .card, .rec, .detail').forEach(function(el){
-    gsap.from(el, {y: 26, opacity: 0, duration: 0.75, ease: 'power3.out', clearProps: 'all',
-      scrollTrigger: {trigger: el, start: 'top 90%'}});
-  });
-})();
-</script>
+
 
 <script>
 (function(){
