@@ -298,6 +298,15 @@ function seedData(){
     { id: uid(), personId:"p-alex", callDate:"2026-11-25", repScore:68, prospectScore:74, band:"Yellow", evidence:"Strong outcome question at minute 6 opened the budget conversation. Two scripted questions early on earned short answers. (demo evidence)", reflection:"" },
     { id: uid(), personId:"p-grace", callDate:"2026-11-21", repScore:82, prospectScore:79, band:"Green", evidence:"Curiosity questions chained naturally; prospect volunteered the renewal date unprompted. (demo evidence)", reflection:"Asking what happens if nothing changes did the work. (demo reflection)" }
   ];
+  d.modulePackets = [
+    { id: "pkt-demo-alex", personId: "p-alex", title: "The Person Behind the Persona: my practice pitch", need: "Consistency he can measure and report (fictional demo)", style: "Value led", pitch: "Demo pitch text (fictional).", revisedPitch: "", lens: "", trust: 8, insight: 7, retelling: 9, skillLevel: "Own, coach gate pending", artefact: [{ status: "Confirmed", item: "Buyer need diagnosed in the buyer's words (demo)" }, { status: "Missing", item: "One live account for this week (demo)" }], coachGateLine: "pending in portal", moduleScore: 9, missing: [], rawPacket: "(demo seed, no raw packet)", gateStatus: "pending", gateSharpen: null, gateDecidedAt: null, createdAt: "2026-11-27" }
+  ];
+  d.simAttempts = [
+    { id: "sim-demo-1", personId: "p-alex", scenarioId: "maya-patel", persona: "Maya Patel", level: "Manager", channel: "Email", personalityRead: "Overwhelmed protector", caresRead: "", lineRead: "", personalityCorrect: true, caresCorrect: true, lineCorrect: false, messages: [], tones: ["precise", "precise"], fits: ["fits", "fits"], hardLineHits: 0, endingKind: "earned", outcome: "Meeting earned", endingWhy: "", coachingNoteKey: "keepSpecific", coachingNote: "Keep doing what worked: name what they care about, make one point, and ask one clear question.", noteApplication: null, noteApplied: null, noteEvidence: null, transcript: null, gateStatus: "pending", gateSharpen: null, gateDecidedAt: null, createdAt: "2026-11-27" },
+    { id: "sim-demo-2", personId: "p-priya", scenarioId: "maya-patel", persona: "Maya Patel", level: "Manager", channel: "LinkedIn DM", personalityRead: "Friendly collaborator", caresRead: "", lineRead: "", personalityCorrect: false, caresCorrect: false, lineCorrect: false, messages: [], tones: ["generic", "generic"], fits: ["fits", "fits"], hardLineHits: 0, endingKind: "ghosted", outcome: "Ghosted, failed round", endingWhy: "", coachingNoteKey: "beSpecific", coachingNote: "Write to the person in front of you. Name what they care about before you make your point.", noteApplication: null, noteApplied: null, noteEvidence: null, transcript: null, gateStatus: "not_submitted", gateSharpen: null, gateDecidedAt: null, createdAt: "2026-11-26" },
+    { id: "sim-demo-3", personId: "p-grace", scenarioId: "sarah-whitfield", persona: "Sarah Whitfield", level: "VP", channel: "Email", personalityRead: "Polite no, future guardian", caresRead: "", lineRead: "", personalityCorrect: true, caresCorrect: true, lineCorrect: true, messages: [], tones: ["respectful", "respectful"], fits: ["fits", "fits"], hardLineHits: 0, endingKind: "cleanNo", outcome: "Clean polite no", endingWhy: "", coachingNoteKey: "cleanClose", coachingNote: "Keep the clean close. Thank them, accept the answer, and leave the door in good repair.", noteApplication: null, noteApplied: null, noteEvidence: null, transcript: null, gateStatus: "passed", gateSharpen: null, gateDecidedAt: "2026-11-25", createdAt: "2026-11-24" },
+    { id: "sim-demo-4", personId: "p-tom", scenarioId: "daniel-osei", persona: "Daniel Osei", level: "Head of function", channel: "Email", personalityRead: "Consistency defender", caresRead: "", lineRead: "", personalityCorrect: true, caresCorrect: true, lineCorrect: true, messages: [], tones: ["precise", "respectful"], fits: ["fits", "fits"], hardLineHits: 0, endingKind: "earned", outcome: "Meeting earned", endingWhy: "", coachingNoteKey: "keepSpecific", coachingNote: "Keep doing what worked: name what they care about, make one point, and ask one clear question.", noteApplication: null, noteApplied: null, noteEvidence: null, transcript: null, gateStatus: "not_submitted", gateSharpen: null, gateDecidedAt: null, createdAt: "2026-11-26" }
+  ];
   // Ratings are a separate collection (own table in Supabase) so individual
   // ratings can be kept away from managers at the database level.
   d.focusRatings = d.people.map(function(p){
@@ -309,7 +318,7 @@ function seedData(){
 }
 
 /* ---------------- store ---------------------------------------------- */
-const TABLEMAP = { reinforcement: "reinforcement_actions", managerReflections: "manager_reflections", focusRatings: "focus_ratings" };
+const TABLEMAP = { reinforcement: "reinforcement_actions", managerReflections: "manager_reflections", focusRatings: "focus_ratings", modulePackets: "module_packets", simAttempts: "sim_attempts" };
 const COLLECTIONS = ["teams","cohorts","people","checks","sessions","tasks","artefacts","gates","assessments","resources","heatmaps","reinforcement","managerReflections","focusRatings"];
 /* Ratings live in their own table so the database can keep individual
    ratings away from managers entirely; in memory they are merged onto
@@ -353,6 +362,8 @@ async function loadData(){
   if (MODE === "demo"){
     let raw = null; try { raw = localStorage.getItem("exoPortalV2Demo"); } catch(e){}
     db = raw ? JSON.parse(raw) : seedData();
+    if (!db.modulePackets) db.modulePackets = [];
+    if (!db.simAttempts) db.simAttempts = [];
     if (!raw) saveDemo();
     return;
   }
@@ -364,12 +375,20 @@ async function loadData(){
   // Managers get focus ratings ONLY as aggregates, via this view.
   try { const v = await sbFetch("team_focus_summary?select=*"); db.focusSummary = (v || []).map(toCamel); }
   catch(e){ db.focusSummary = []; }
+  // Practice room tables (migration-simulator.sql). Fail soft: before the
+  // migration runs these 404, and the rest of the portal must keep working.
+  db.modulePackets = []; db.simAttempts = []; db.simSummary = []; db.simTablesMissing = false;
+  try {
+    db.modulePackets = ((await sbFetch("module_packets?select=*")) || []).map(toCamel);
+    db.simAttempts = ((await sbFetch("sim_attempts?select=*")) || []).map(toCamel);
+    db.simSummary = ((await sbFetch("team_sim_summary?select=*")) || []).map(toCamel);
+  } catch(e){ db.simTablesMissing = true; }
 }
 
 /* ---------------- entry ---------------------------------------------- */
 function renderBanner(){
   const b = document.getElementById("mode-banner");
-  if (MODE === "demo") b.innerHTML = '<div class="banner">DEMO MODE — fictional sample data only, stored in this browser. No real people, no real client data.</div>';
+  if (MODE === "demo") b.innerHTML = '<div class="banner">DEMO ONLY. Fictional sample data, stored in this browser only. The demo creates no account and no learner record, and nothing is sent to the live portal. Real access is by invitation from Nick only.</div>';
   else {
     b.innerHTML = "";
     const t = document.getElementById("pagehead-title"), l = document.getElementById("pagehead-lede");
@@ -383,7 +402,8 @@ function renderEntry(){
   if (MODE === "supabase"){
     applyView("entry", '<div class="card auth-card" style="max-width:520px;margin:26px auto;">'
       + '<div class="diamond-mark" aria-hidden="true"><span>✕</span></div>'
-      + "<h2>Sign in</h2><p>Use the login you were given. What you can see is set by your role — enforced by the database, not by this page.</p>"
+      + "<h2>Sign in</h2><p>Access is by invitation from Nick only. Use the login you were sent. There is no public sign up, and no account is created from this page. What you can see is set by your role, enforced by the database, not by this page.</p>"
+      + '<p>No invitation yet? You can <a href="mailto:nick@exoenablement.com?subject=Application%20for%20EXO%20portal%20access">apply for access by email</a>. Nick reviews every application. If approved, you will be sent an invitation and then your login.</p>' 
       + '<label>Email<input id="auth-email" type="email" autocomplete="username"></label>'
       + '<label>Password<input id="auth-pass" type="password" autocomplete="current-password"></label>'
       + '<button class="action" onclick="sbSignIn()">Sign in</button>'
@@ -404,12 +424,13 @@ function renderEntry(){
     + "<p>Your journey, your focus skill, your portfolio, your journal, your own heatmap reflection. This space is yours — it is not a surveillance feed, and you can see everything it holds on you.</p>"
     + '<div class="action"><p style="margin-bottom:8px;">View as:</p>' + sdrButtons + "</div></div>"
     + "</div>"
-    + '<p class="muted-note" style="text-align:center;">Demo data is fictional and lives only in this browser. <a href="#" onclick="resetDemo();return false;">Reset demo data</a></p>');
+    + '<p class="muted-note" style="text-align:center;">Demo data is fictional and lives only in this browser. It creates no account and no learner record. <a href="#" onclick="resetDemo();return false;">Reset demo data</a></p>');
 }
 function resetDemo(){ try { localStorage.removeItem("exoPortalV2Demo"); localStorage.removeItem("exoPortalV2Terms"); } catch(e){} db = seedData(); mergeRatings(); saveDemo(); renderEntry(); }
 function exitRole(){ if (MODE === "supabase"){ sessionStorage.removeItem("exoSbToken"); } renderEntry(); }
-function enterCoach(){ session = { role:"coach", personId:null, teamId:null, name:"Nick (Coach)" }; renderCoach(); }
+function enterCoach(){ if (MODE !== "demo") return; session = { role:"coach", personId:null, teamId:null, name:"Nick (Coach)" }; renderCoach(); }
 function enterManager(){
+  if (MODE !== "demo") return;
   const go = function(){
     if (db.manager){ session = { role:"manager", personId:null, teamId: db.manager.teamId, name: db.manager.name }; }
     else { const t = db.teams[0]; session = { role:"manager", personId:null, teamId: t ? t.id : null, name:"Team Manager" }; }
@@ -418,6 +439,7 @@ function enterManager(){
   gateOrGo("manager", go);
 }
 function enterSDR(pid){
+  if (MODE !== "demo") return;
   const go = function(){ const p = personById(pid); session = { role:"sdr", personId: pid, teamId: null, name: p ? p.name : "SDR" }; renderSDR(); };
   gateOrGo("sdr:" + pid, go);
 }
@@ -579,10 +601,11 @@ function gateStatusTag(g){
 let coachTab = "dashboard", coachPerson = null;
 function coachGo(tab){ coachTab = tab; renderCoach(); }
 function renderCoach(){
-  const tabs = [ {id:"dashboard",label:"Dashboard"}, {id:"gates",label:"Gates Queue"}, {id:"people",label:"People & Cohorts"}, {id:"sessions",label:"Sessions & Tasks"}, {id:"report",label:"Buyer Report"}, {id:"data",label:"Data"} ];
+  const tabs = [ {id:"dashboard",label:"Dashboard"}, {id:"gates",label:"Gates Queue"}, {id:"simqueue",label:"Practice Gate"}, {id:"people",label:"People & Cohorts"}, {id:"sessions",label:"Sessions & Tasks"}, {id:"report",label:"Buyer Report"}, {id:"data",label:"Data"} ];
   let html = spacebar(tabs, coachTab, "coachGo") + '<section class="view active">';
   if (coachTab === "dashboard") html += coachDashboard();
   if (coachTab === "gates") html += coachGates();
+  if (coachTab === "simqueue") html += coachSimQueue();
   if (coachTab === "people") html += coachPeople();
   if (coachTab === "sessions") html += coachSessions();
   if (coachTab === "report") html += coachReport();
@@ -956,6 +979,7 @@ function mgrOverview(){
         return "<p><b style='color:var(--white)'>" + esc(k) + "</b> — " + g.length + " people · average self rating " + avg(function(p){ return p.selfRating; }) + " · average coach rating " + avg(function(p){ return p.coachRating; }) + "</p>";
       }).join("") : (Object.keys(groups).length ? "<p>No averages to show yet — a focus skill appears here once at least three people are working on it.</p>" : "<p>No focus skills set yet.</p>");
   }
+  h += mgrSimAggregate();
   h += '<p class="muted-note">Averages only, and only for groups of three or more — smaller groups could identify someone. Individual ratings live with the individual and their coach.</p></div>';
   return h;
 }
@@ -998,13 +1022,1854 @@ async function addManagerReflection(){
   db.managerReflections.push(row); await commit("managerReflections", row); renderManager();
 }
 
+/* ---- simulator core, ported verbatim from the standalone simulator
+   (client/src/simulator.ts written messaging + pitchPacket.ts) ---- */
+var SHARED_FACTS = [
+  "Work is arriving faster than teams can handle it.",
+  "Response times are slipping.",
+  "Quality depends on who picks the work up."
+];
+var SCENARIOS = [
+  {
+    id: "maya-patel",
+    persona: "Maya Patel",
+    personaRole: "Frontline Operations Manager",
+    title: "Maya Patel · Manager",
+    level: "Manager",
+    personality: "Overwhelmed protector",
+    personalityMeaning: "She shields her team. She is tired, direct, and has no spare time for big ideas while the queue is drowning.",
+    brief: "Maya runs the frontline team. She is close to the work and close to the people doing it. Work is arriving faster than her team can handle it, response times are slipping, and the same reliable people pick up the hardest cases. She will listen to one practical idea that helps this week. Big vision talk while her queue is drowning will lose her.",
+    caresAbout: "This week. Her team is drowning, work keeps arriving, and response times are slipping.",
+    earnsReply: "One practical idea that eases this week, with no extra work for her team. Name the queue, the response times, or who picks work up.",
+    facts: SHARED_FACTS,
+    goodLooksLike: "A good reply is short and practical. Say what changes this week, what her team would stop doing, and accept a no if she gives one.",
+    channels: {
+      Email: {
+        subject: "Re: Response times this week",
+        opening: `Thanks for writing. I will be honest, my team is under water this week. Work is arriving faster than we can clear it and response times are slipping. If this adds work for them, it is a no from me. What exactly are you suggesting?
+
+Maya`,
+        placeholder: "One practical case for this week. Say what changes, what her team stops doing, and sign off properly.",
+        replies: {
+          pushy: [
+            `I said under water. Asking for a meeting does not clear a single case. Tell me what changes this week, or leave it with me.
+
+Maya`,
+            `You are still asking for time I told you I do not have. I am going to leave this here.
+
+Maya`
+          ],
+          respectful: [
+            `Thank you. Most people keep selling. If you have one practical idea that does not land on my team, I will read it.
+
+Maya`,
+            `That helps. Short, practical, and you heard me. Send the one page version and I will look between shifts.
+
+Maya`
+          ],
+          generic: [
+            `That could be sent to any manager in the country. My problem is specific: too much work, too few hands, response times slipping.
+
+Maya`,
+            `Still generic. I do not have time to work out what you mean for my team.
+
+Maya`
+          ],
+          precise: [
+            `That sounds like my actual week. If it stops work landing on the same two people, I am listening. What would my team have to do differently on day one?
+
+Maya`,
+            `Right. That is practical enough to test. What does my team stop doing, so this does not become one more thing?
+
+Maya`
+          ]
+        },
+        hardLineReply: `That is big picture talk. My queue is drowning today. I need help with this week, not a vision for next year.
+
+Maya`,
+        endings: {
+          earned: {
+            outcome: "Meeting earned",
+            line: `Right. Twenty minutes Thursday, after the morning queue check. Bring one page: what changes this week, what my team stops doing, and what you need from us. Nothing else.
+
+Maya`
+          },
+          cleanNo: {
+            outcome: "Clean polite no",
+            line: `Not now, and thank you for hearing that. My team comes first this month. If the queue settles, write again with the practical version.
+
+Maya`
+          },
+          ghosted: {
+            outcome: "Ghosted, failed round",
+            line: ""
+          },
+          escalated: {
+            outcome: "Escalated",
+            line: `I have forwarded this to my head of function. I told you my team is under water and you kept pushing. Please do not contact them directly.
+
+Maya`
+          }
+        }
+      },
+      "LinkedIn DM": {
+        opening: "Hi, Maya here. Honest answer: my team is under water this week. Work is arriving faster than we can clear it. If this adds work for them, it is a no. What are you suggesting?",
+        placeholder: "Short and practical. One idea for this week, no extra work for her team.",
+        replies: {
+          pushy: [
+            "I said under water. A meeting does not clear cases. What changes this week, or leave it with me.",
+            "Still asking for time I do not have. Leaving this here."
+          ],
+          respectful: [
+            "Thank you. Most people keep selling. One practical idea that does not land on my team, I will read it.",
+            "That helps. Short and practical. Send the one page version and I will look between shifts."
+          ],
+          generic: [
+            "That could go to any manager. Mine is specific: too much work, too few hands, response times slipping.",
+            "Still generic. I do not have time to translate it for my team."
+          ],
+          precise: [
+            "That sounds like my week. If it stops work landing on the same two people, I am listening. What changes on day one?",
+            "Practical enough to test. What does my team stop doing, so this is not one more thing?"
+          ]
+        },
+        hardLineReply: "That is big picture talk. My queue is drowning today. I need this week, not next year.",
+        endings: {
+          earned: {
+            outcome: "Meeting earned",
+            line: "Right. Twenty minutes Thursday, after the morning queue check. One page: what changes this week, what my team stops doing, what you need from us."
+          },
+          cleanNo: {
+            outcome: "Clean polite no",
+            line: "Not now, and thank you for hearing that. Team first this month. If the queue settles, try me again with the practical version."
+          },
+          ghosted: {
+            outcome: "Ghosted, failed round",
+            line: ""
+          },
+          escalated: {
+            outcome: "Escalated",
+            line: "I have forwarded this to my head of function. I told you my team is under water and you kept pushing. Do not contact them directly."
+          }
+        }
+      }
+    },
+    hardLinePhrases: [
+      "vision",
+      "transformation",
+      "transformational",
+      "future state",
+      "big picture",
+      "strategic roadmap",
+      "long term",
+      "long-term",
+      "reimagine",
+      "north star"
+    ],
+    hardLineReason: "You gave Maya big vision talk while her team queue was drowning. She warned you once, in plain words, then stopped replying.",
+    preciseWords: [
+      "this week",
+      "queue",
+      "response times",
+      "arriving faster",
+      "who picks",
+      "picks work up",
+      "no extra work",
+      "day one",
+      "stop doing",
+      "stops doing",
+      "same two people",
+      "frontline",
+      "cases",
+      "backlog",
+      "quality",
+      "under water"
+    ],
+    extraPushy: ["your team will love", "guaranteed quick win"],
+    extraRespectful: ["no extra work", "leave it with you", "team first", "your team first"],
+    extraGeneric: ["world class", "world-class", "best practice"]
+  },
+  {
+    id: "daniel-osei",
+    persona: "Daniel Osei",
+    personaRole: "Head of Customer Operations",
+    title: "Daniel Osei · Head of function",
+    level: "Head of function",
+    personality: "Consistency defender",
+    personalityMeaning: "He guards what reaches his team, because anything he lets through he has to defend to his bosses. He is measured and protective.",
+    brief: "Daniel leads the whole function. His managers run the day to day. His job is consistency: the same quality, whoever picks work up, and results he can measure and report upward. He guards what reaches his team. A result he cannot measure or report will not get past him.",
+    caresAbout: "Consistent quality, whoever picks work up, and results he can measure and report to his bosses.",
+    earnsReply: "A clear point about consistent quality, plus how he would measure it and report it upward. Vague promises will not get past him.",
+    facts: SHARED_FACTS,
+    goodLooksLike: "A good reply gives him a measure he can defend upward: the starting point, what changes, and what he reports if it does not move.",
+    channels: {
+      Email: {
+        subject: "Re: Consistent quality and measurement",
+        opening: `Thank you for writing. I am careful about what reaches my team, because anything I let through, I have to defend upward. Quality cannot depend on who picks work up. If you would like me to consider this, please set out what would change, and how we would measure it.
+
+Daniel Osei
+Head of Customer Operations`,
+        placeholder: "Make one clear case. Include the measure, the starting point, and how he reports it upward.",
+        replies: {
+          pushy: [
+            `Pushing for time before you answer the measure question is exactly what I guard against. Please answer plainly: what changes, and how is it reported?
+
+Daniel`,
+            `Still pushing, still no measure. I am closing this down.
+
+Daniel`
+          ],
+          respectful: [
+            `Appreciated. If you can put the measure in one clear line, I will judge it properly.
+
+Daniel`,
+            `Thank you for being straight. Send the short version with the measure in it, and I will read it.
+
+Daniel`
+          ],
+          generic: [
+            `That is a promise, not a measure. I cannot defend that upward, and I will not put it in front of my team.
+
+Daniel`,
+            `Nothing in that is specific to my function. I am going to leave it there.
+
+Daniel`
+          ],
+          precise: [
+            `That I can work with. Consistent quality and a number I can report. What would the first month prove, and what would it not?
+
+Daniel`,
+            `Right. That is specific enough to defend upward. What is the starting point you would measure against?
+
+Daniel`
+          ]
+        },
+        hardLineReply: `That is a result I cannot measure or report. I cannot defend it upward, so it does not reach my team.
+
+Daniel`,
+        endings: {
+          earned: {
+            outcome: "Meeting earned",
+            line: `Twenty minutes next week. Bring the measure, the starting point, and what you will report if it does not move. If those are clear, we can talk properly.
+
+Daniel`
+          },
+          cleanNo: {
+            outcome: "Clean polite no",
+            line: `Not for us now. You were straight about the limits, which counts. If the measure gets sharper, come back to me directly.
+
+Daniel`
+          },
+          ghosted: {
+            outcome: "Ghosted, failed round",
+            line: ""
+          },
+          escalated: {
+            outcome: "Escalated",
+            line: `I have told my managers to ignore this. You tried to go round me after I explained that I guard what reaches them.
+
+Daniel`
+          }
+        }
+      },
+      "LinkedIn DM": {
+        opening: "Daniel here. I am careful about what reaches my team, because I have to defend it upward. Quality cannot depend on who picks work up. What would change, and how would we measure it?",
+        placeholder: "One clear point. Include how he would measure it.",
+        replies: {
+          pushy: [
+            "Pushing for time before answering the measure question is what I guard against. What changes, and how is it reported?",
+            "Still pushing, still no measure. Closing this down."
+          ],
+          respectful: [
+            "Appreciated. Put the measure in one clear line and I will judge it properly.",
+            "Thank you for being straight. Send the short version with the measure in it."
+          ],
+          generic: [
+            "That is a promise, not a measure. I cannot defend that upward.",
+            "Nothing specific to my function there. Leaving it."
+          ],
+          precise: [
+            "That I can work with. Consistent quality, and a number I can report. What would month one prove?",
+            "Specific enough to defend upward. What starting point would you measure against?"
+          ]
+        },
+        hardLineReply: "That is a result I cannot measure or report. It does not reach my team.",
+        endings: {
+          earned: {
+            outcome: "Meeting earned",
+            line: "Twenty minutes next week. Bring the measure, the starting point, and what you report if it does not move."
+          },
+          cleanNo: {
+            outcome: "Clean polite no",
+            line: "Not for us now. You were straight about the limits, which counts. Sharper measure, come back to me directly."
+          },
+          ghosted: {
+            outcome: "Ghosted, failed round",
+            line: ""
+          },
+          escalated: {
+            outcome: "Escalated",
+            line: "I have told my managers to ignore this. You tried to go round me after I explained I guard what reaches them."
+          }
+        }
+      }
+    },
+    hardLinePhrases: [
+      "trust me",
+      "guaranteed results",
+      "massive impact",
+      "huge impact",
+      "results speak for themselves",
+      "no need to measure",
+      "everyone sees results",
+      "impact speaks"
+    ],
+    hardLineReason: "You offered Daniel a result he could not measure or report. That is the one thing he guards against, so he stopped replying.",
+    preciseWords: [
+      "measure",
+      "starting point",
+      "baseline",
+      "report",
+      "consistent",
+      "consistency",
+      "quality",
+      "who picks",
+      "upward",
+      "first month",
+      "response times",
+      "same standard",
+      "defend"
+    ],
+    extraPushy: ["your managers directly", "team directly", "skip you", "go round"],
+    extraRespectful: ["defend upward", "one clear line", "judge it", "straight about"],
+    extraGeneric: ["decision maker", "key stakeholder", "synergy"]
+  },
+  {
+    id: "sarah-whitfield",
+    persona: "Sarah Whitfield",
+    personaRole: "VP Customer Experience",
+    title: "Sarah Whitfield · VP",
+    level: "VP",
+    personality: "Polite no, future guardian",
+    personalityMeaning: "She is warm and final. She protects what comes next, and when she says no, she means it kindly and completely.",
+    brief: "Sarah is senior. Her managers own today's queue. She is thinking about growth: how the company grows without damaging customer trust, while her best people carry more and more of the load. She has said no once, politely, and she means it. Selling her yesterday's queue problem will get another polite no, then silence.",
+    caresAbout: "What comes next. Growing without damaging customer trust, while her best people carry too much of the load.",
+    earnsReply: "One useful point about growth, trust, or the load on her best people. Or accept her no politely and stop.",
+    facts: SHARED_FACTS,
+    goodLooksLike: "A good reply accepts her no, or gives her one new idea about growth and trust. Do not sell her a queue problem her team already owns.",
+    channels: {
+      Email: {
+        subject: "Re: Growing without losing trust",
+        opening: `Thank you for writing. I am going to be clear so I do not waste your time: not now. We are growing, and my worry is doing that without damaging customer trust. My best people are carrying too much already. Please do not put me in a follow up sequence.
+
+Warmly,
+Sarah`,
+        placeholder: "Write to Sarah at her level, or accept the no well. Sign off properly.",
+        replies: {
+          pushy: [
+            `I meant the no kindly, but I did mean it. A short call is still a call I have declined.
+
+Sarah`,
+            `This is the third time I have had to say it. I am going to stop replying now.
+
+Sarah`
+          ],
+          respectful: [
+            `Thank you for hearing it the first time. That is rarer than it should be. If the picture changes, I will remember how you handled this.
+
+Sarah`,
+            `Appreciated. No hard feelings at this end either. If things shift here, I will come back to you.
+
+Sarah`
+          ],
+          generic: [
+            `That describes yesterday's queue. My managers own that. It does not speak to growth, trust, or the load on my best people.
+
+Sarah`,
+            `I will leave it there. If you write again, write to me at my level, not to a list.
+
+Sarah`
+          ],
+          precise: [
+            `That is closer to my desk. Growth without damaging trust is the question. Say more, briefly, and keep it at that level.
+
+Sarah`,
+            `Fair point, and you are talking about my level, not my managers' queue. I am not promising anything, but send the one page version and I will read it properly.
+
+Sarah`
+          ]
+        },
+        hardLineReply: `That is yesterday's queue problem. My managers own that. My question is growth without damaging trust.
+
+Sarah`,
+        endings: {
+          earned: {
+            outcome: "Meeting earned",
+            line: `Twenty minutes next Tuesday. Bring your view on growing without damaging trust, and how the load stops sitting with the same best people. No product tour.
+
+Sarah`
+          },
+          cleanNo: {
+            outcome: "Clean polite no",
+            line: `Thank you. Not now, and no hard feelings. You heard the no the first time. That keeps the door in good repair.
+
+Sarah`
+          },
+          ghosted: {
+            outcome: "Ghosted, failed round",
+            line: ""
+          },
+          escalated: {
+            outcome: "Escalated",
+            line: `I have asked our operations lead to block further messages. I said no clearly, and I asked not to be put in a sequence.
+
+Sarah`
+          }
+        }
+      },
+      "LinkedIn DM": {
+        opening: "Hi, Sarah here. Clear answer so I do not waste your time: not now. We are growing, and my worry is customer trust while my best people carry too much. Please do not put me in a follow up sequence.",
+        placeholder: "Short and human. Accept the no, or one point at her level.",
+        replies: {
+          pushy: [
+            "I meant the no kindly, but I did mean it. A short call is still a call I declined.",
+            "Third time I have had to say it. Stopping here."
+          ],
+          respectful: [
+            "Thank you for hearing it first time. That is rarer than it should be.",
+            "Appreciated. No hard feelings here. If things shift, I will come back to you."
+          ],
+          generic: [
+            "That is yesterday's queue. My managers own that. Growth, trust, the load on my best people: that is my desk.",
+            "Leaving it there. If you write again, write to me at my level, not to a list."
+          ],
+          precise: [
+            "Closer to my desk. Growth without damaging trust is the question. Say more, briefly.",
+            "Fair point, at my level. Send the one page version and I will read it properly."
+          ]
+        },
+        hardLineReply: "That is yesterday's queue problem. My managers own that. My question is growth without damaging trust.",
+        endings: {
+          earned: {
+            outcome: "Meeting earned",
+            line: "Twenty minutes next Tuesday. Growing without damaging trust, and how the load stops sitting with the same best people. No product tour."
+          },
+          cleanNo: {
+            outcome: "Clean polite no",
+            line: "Thank you. Not now, no hard feelings. You heard the no first time. That keeps the door in good repair."
+          },
+          ghosted: {
+            outcome: "Ghosted, failed round",
+            line: ""
+          },
+          escalated: {
+            outcome: "Escalated",
+            line: "I have asked our operations lead to block further messages. I said no clearly, and asked not to be put in a sequence."
+          }
+        }
+      }
+    },
+    hardLinePhrases: [
+      "queue problem",
+      "clear the queue",
+      "clear your queue",
+      "tickets piling",
+      "backlog is",
+      "response times are slipping",
+      "today's queue",
+      "todays queue"
+    ],
+    hardLineReason: "You sold Sarah yesterday's queue problem. She is guarding what comes next, so after one polite warning she stopped replying.",
+    preciseWords: [
+      "growth",
+      "growing",
+      "trust",
+      "best people",
+      "carrying",
+      "load",
+      "future",
+      "next year",
+      "customer trust",
+      "without damaging",
+      "same people",
+      "what comes next"
+    ],
+    extraPushy: ["sequence", "bumping", "circling back", "just checking in"],
+    extraRespectful: ["leave it there", "close the loop", "will not chase", "wont chase"],
+    extraGeneric: ["pain point", "falling behind", "manual process"]
+  },
+  {
+    id: "tom-becker",
+    persona: "Tom Becker",
+    personaRole: "Finance and Procurement Lead",
+    title: "Tom Becker · Commercial lead",
+    level: "Commercial lead",
+    personality: "Commercial sceptic",
+    personalityMeaning: "He is clipped and numbers first. Total cost, risk, no surprises. Proof beats story, every time.",
+    brief: "Tom decides whether the commercials stack up. He wants the total cost, the risk, the exit terms, and proof it worked somewhere comparable. Story without proof loses him. Commercials that move late lose him faster, and he remembers.",
+    caresAbout: "Total cost, risk, and no surprises. Proof over story.",
+    earnsReply: "Numbers first: total cost, what is excluded, exit terms, and comparable proof. In writing, with nothing left to move later.",
+    facts: SHARED_FACTS,
+    goodLooksLike: "A good reply leads with total cost and proof, names the risks plainly, and leaves no commercial surprise for later.",
+    channels: {
+      Email: {
+        subject: "Re: Total cost and risk",
+        opening: `Tom Becker. Before any meeting: total cost, contract length, exit terms, and proof it worked somewhere comparable. No ranges that move later. What are the numbers?
+
+Regards,
+Tom Becker
+Finance and Procurement Lead`,
+        placeholder: "Numbers first. Total cost, risk, exit terms, comparable proof. Sign off properly.",
+        replies: {
+          pushy: [
+            `You are asking for time before giving numbers. That is the wrong order. Total cost and proof first.
+
+Tom`,
+            `Still no numbers. We are done here.
+
+Tom`
+          ],
+          respectful: [
+            `Understood. Send the one page with total cost, risk and exit terms. I will read it.
+
+Tom`,
+            `Fair. Straight answers, in writing. That is how this should work.
+
+Tom`
+          ],
+          generic: [
+            `Story, no proof. No total cost. I cannot approve that, and I will not try.
+
+Tom`,
+            `Still no numbers. There is nothing here I can take forward.
+
+Tom`
+          ],
+          precise: [
+            `That is the right order. Total cost, risk, proof. What is excluded, and what would make the price move?
+
+Tom`,
+            `Good. Comparable proof and clear exit terms. What is the risk if it does not work in the first term?
+
+Tom`
+          ]
+        },
+        hardLineReply: `That is story without proof, or commercials that move late. Both are a no from me. Numbers first.
+
+Tom`,
+        endings: {
+          earned: {
+            outcome: "Meeting earned",
+            line: `Thirty minutes Friday. Bring total cost, exit terms, comparable proof and the risks, in writing. If the commercials move in the meeting, we stop.
+
+Tom`
+          },
+          cleanNo: {
+            outcome: "Clean polite no",
+            line: `No. Clean answer, no hard feelings. If the proof and commercials are firmer later, send the one page. Do not send a deck.
+
+Tom`
+          },
+          ghosted: {
+            outcome: "Ghosted, failed round",
+            line: ""
+          },
+          escalated: {
+            outcome: "Escalated",
+            line: `I have flagged this in procurement. The commercials moved after I asked for no surprises. We are done here.
+
+Tom`
+          }
+        }
+      },
+      "LinkedIn DM": {
+        opening: "Tom Becker. Before any meeting: total cost, contract length, exit terms, comparable proof. No ranges that move later. Numbers?",
+        placeholder: "Numbers first. Short. Total cost, risk, proof.",
+        replies: {
+          pushy: [
+            "Time before numbers. Wrong order. Total cost and proof first.",
+            "Still no numbers. Done here."
+          ],
+          respectful: [
+            "Understood. One page: total cost, risk, exit terms. I will read it.",
+            "Fair. Straight answers, in writing. That is how this should work."
+          ],
+          generic: [
+            "Story, no proof, no total cost. Cannot approve that.",
+            "Still no numbers. Nothing to take forward."
+          ],
+          precise: [
+            "Right order. Total cost, risk, proof. What is excluded, and what moves the price?",
+            "Good. Comparable proof, clear exit terms. Risk if it fails in term one?"
+          ]
+        },
+        hardLineReply: "Story without proof, or commercials that move late. Both a no. Numbers first.",
+        endings: {
+          earned: {
+            outcome: "Meeting earned",
+            line: "Thirty minutes Friday. Total cost, exit terms, comparable proof, risks, in writing. Commercials move, we stop."
+          },
+          cleanNo: {
+            outcome: "Clean polite no",
+            line: "No. Clean answer, no hard feelings. Firmer proof later, send the one page. Not a deck."
+          },
+          ghosted: {
+            outcome: "Ghosted, failed round",
+            line: ""
+          },
+          escalated: {
+            outcome: "Escalated",
+            line: "Flagged in procurement. Commercials moved after I asked for no surprises. Done."
+          }
+        }
+      }
+    },
+    hardLinePhrases: [
+      "price depends",
+      "commercials later",
+      "discuss pricing later",
+      "pay for itself",
+      "customers love it",
+      "roi is obvious",
+      "cost is flexible",
+      "sort the commercials",
+      "sort commercials",
+      "pricing later"
+    ],
+    hardLineReason: "You gave Tom story without proof, or commercials that move late. He asked for no surprises, so he stopped replying.",
+    preciseWords: [
+      "total cost",
+      "exit",
+      "contract",
+      "proof",
+      "comparable",
+      "risk",
+      "excluded",
+      "no surprises",
+      "fixed",
+      "first year",
+      "in writing",
+      "one page"
+    ],
+    extraPushy: ["sign this week", "discount expires", "price goes up"],
+    extraRespectful: ["one page", "in writing", "no surprises", "straight answer"],
+    extraGeneric: ["partnership", "value add", "added value"]
+  },
+  {
+    id: "elena-rossi",
+    persona: "Elena Rossi",
+    personaRole: "Chief Operating Officer",
+    title: "Elena Rossi · Executive",
+    level: "Executive",
+    personality: "Scale tester",
+    personalityMeaning: "She is sparse and testing. One question sits behind everything she asks: can this double without breaking?",
+    brief: "Elena runs the whole operation. Work is arriving faster than teams can handle it, and growth will make that worse, not better. She tests whether an idea still works when volume doubles. A fix for today's symptom that creates two new problems will not survive her second question.",
+    caresAbout: "Scale. Whether this still works when volume doubles, without quality depending on who picks work up.",
+    earnsReply: "A scale answer: what holds when volume doubles, what breaks first, and what you would stop doing.",
+    facts: SHARED_FACTS,
+    goodLooksLike: "A good reply answers her question plainly, names what breaks first, and shows the idea holds when volume doubles.",
+    channels: {
+      Email: {
+        subject: "Re: What happens when volume doubles",
+        opening: `Thank you for writing. One question decides whether this is worth discussing. If volume doubles, what breaks first in your model, and what still holds?
+
+Elena Rossi
+Chief Operating Officer`,
+        placeholder: "Answer her question in full. What holds, what breaks first, what you would stop doing.",
+        replies: {
+          pushy: [
+            `You asked for time. I asked what breaks. Please answer that first.
+
+Elena`,
+            `You are still not answering. We are finished.
+
+Elena`
+          ],
+          respectful: [
+            `Good. Clear limits help. What breaks second?
+
+Elena`,
+            `Plain answers. Noted. Send the short version of the doubling case.
+
+Elena`
+          ],
+          generic: [
+            `That is a symptom fix. It would create two new problems. Try again, at scale.
+
+Elena`,
+            `Still a symptom. I asked about doubling. Nothing here answers that.
+
+Elena`
+          ],
+          precise: [
+            `That is a scale answer. If it doubles without quality depending on who picks work up, we have something to discuss. What is the constraint?
+
+Elena`,
+            `Clear. What holds, what breaks, what stops. That is the shape of an answer I can use.
+
+Elena`
+          ]
+        },
+        hardLineReply: `That fixes a symptom and creates two new problems. I am asking what happens when volume doubles.
+
+Elena`,
+        endings: {
+          earned: {
+            outcome: "Meeting earned",
+            line: `Twenty minutes next week. Bring the doubling case: what holds, what breaks, what you would stop. Few slides, clear answers.
+
+Elena`
+          },
+          cleanNo: {
+            outcome: "Clean polite no",
+            line: `No, not now. You answered plainly. That is noted. Come back when the scale case is stronger.
+
+Elena`
+          },
+          ghosted: {
+            outcome: "Ghosted, failed round",
+            line: ""
+          },
+          escalated: {
+            outcome: "Escalated",
+            line: `I have closed this down. Pushing past a direct question tells me how this would run at scale.
+
+Elena`
+          }
+        }
+      },
+      "LinkedIn DM": {
+        opening: "Elena Rossi. One question. If volume doubles, what breaks first in your model?",
+        placeholder: "Answer her question. Short. What breaks first?",
+        replies: {
+          pushy: [
+            "You asked for time. I asked what breaks. Answer that first.",
+            "Still not answering. Finished."
+          ],
+          respectful: [
+            "Good. Clear limits help. What breaks second?",
+            "Plain answers. Noted. Send the short doubling case."
+          ],
+          generic: [
+            "Symptom fix. Two new problems. Try again, at scale.",
+            "Still a symptom. I asked about doubling."
+          ],
+          precise: [
+            "Scale answer. If it doubles without quality depending on who picks work up, we have something. Constraint?",
+            "Clear. Holds, breaks, stops. That shape works."
+          ]
+        },
+        hardLineReply: "Symptom fix, two new problems. I asked what happens when volume doubles.",
+        endings: {
+          earned: {
+            outcome: "Meeting earned",
+            line: "Twenty minutes next week. Doubling case: holds, breaks, stops. Few slides, clear answers."
+          },
+          cleanNo: {
+            outcome: "Clean polite no",
+            line: "No, not now. You answered plainly. Noted. Come back with a stronger scale case."
+          },
+          ghosted: {
+            outcome: "Ghosted, failed round",
+            line: ""
+          },
+          escalated: {
+            outcome: "Escalated",
+            line: "Closed down. Pushing past a direct question tells me how this runs at scale."
+          }
+        }
+      }
+    },
+    hardLinePhrases: [
+      "just hire more",
+      "add headcount",
+      "more headcount",
+      "work harder",
+      "clear the backlog",
+      "quick fix",
+      "patch the queue",
+      "more hands",
+      "faster replies only"
+    ],
+    hardLineReason: "You offered Elena a symptom fix. She tests for scale, so after one clear warning she stopped replying.",
+    preciseWords: [
+      "doubles",
+      "double",
+      "doubling",
+      "scale",
+      "breaks",
+      "break first",
+      "constraint",
+      "quality",
+      "who picks",
+      "volume",
+      "holds",
+      "stop doing",
+      "without breaking"
+    ],
+    extraPushy: ["pick your brain", "quick chat"],
+    extraRespectful: ["clear limits", "plainly", "honest answer"],
+    extraGeneric: ["synergy", "solutions", "platform"]
+  }
+];
+var PERSONALITY_OPTIONS = [
+  {
+    label: "Overwhelmed protector",
+    meaning: "Shields their team. Tired, direct, no spare time."
+  },
+  {
+    label: "Consistency defender",
+    meaning: "Guards standards, and what reaches their team."
+  },
+  {
+    label: "Polite no, future guardian",
+    meaning: "Warm and final. Protects what comes next."
+  },
+  {
+    label: "Commercial sceptic",
+    meaning: "Numbers first. Cost, risk, proof, no surprises."
+  },
+  {
+    label: "Scale tester",
+    meaning: "One test behind every question: can it double without breaking?"
+  },
+  {
+    label: "Friendly collaborator",
+    meaning: "Wants ideas, partnership and a friendly chat."
+  },
+  {
+    label: "Detail driven analyst",
+    meaning: "Wants every detail checked before deciding anything."
+  }
+];
+var READ_QUESTIONS = {
+  "maya-patel": {
+    caresOptions: [
+      "This week: her team, the queue, and response times",
+      "Growth next year without damaging customer trust",
+      "Total cost, risk and exit terms",
+      "Whether it still works when volume doubles"
+    ],
+    caresAnswer: "This week: her team, the queue, and response times",
+    lineOptions: [
+      "Big vision talk while her team queue is drowning",
+      "One practical idea that helps this week",
+      "Accepting her no politely and stopping",
+      "Asking what her team would stop doing"
+    ],
+    lineAnswer: "Big vision talk while her team queue is drowning"
+  },
+  "daniel-osei": {
+    caresOptions: [
+      "Consistent quality he can measure and report upward",
+      "This week: the queue and response times",
+      "Growth without damaging customer trust",
+      "Total cost and exit terms"
+    ],
+    caresAnswer: "Consistent quality he can measure and report upward",
+    lineOptions: [
+      "Promising results he cannot measure or report upward",
+      "Naming a measure and a starting point",
+      "Accepting his no politely and stopping",
+      "One clear line he can judge properly"
+    ],
+    lineAnswer: "Promising results he cannot measure or report upward"
+  },
+  "sarah-whitfield": {
+    caresOptions: [
+      "What comes next: growth, customer trust, and the load on her best people",
+      "Today's queue and slipping response times",
+      "Consistent quality and reporting upward",
+      "Total cost, risk and comparable proof"
+    ],
+    caresAnswer: "What comes next: growth, customer trust, and the load on her best people",
+    lineOptions: [
+      "Selling her yesterday's queue problem, or pushing after her no",
+      "One useful point about growth and trust",
+      "Accepting her no politely and stopping",
+      "Naming the load on her best people"
+    ],
+    lineAnswer: "Selling her yesterday's queue problem, or pushing after her no"
+  },
+  "tom-becker": {
+    caresOptions: [
+      "Total cost, risk, exit terms, and comparable proof",
+      "His team queue this week",
+      "Growth without damaging customer trust",
+      "Whether it doubles without breaking"
+    ],
+    caresAnswer: "Total cost, risk, exit terms, and comparable proof",
+    lineOptions: [
+      "Story without proof, or commercials that move late",
+      "Numbers first, in writing",
+      "Clear exit terms with no surprises",
+      "Comparable proof from somewhere similar"
+    ],
+    lineAnswer: "Story without proof, or commercials that move late"
+  },
+  "elena-rossi": {
+    caresOptions: [
+      "Scale: what holds when volume doubles",
+      "This week: the queue and response times",
+      "Total cost and exit terms",
+      "Consistent quality reported upward"
+    ],
+    caresAnswer: "Scale: what holds when volume doubles",
+    lineOptions: [
+      "A symptom fix, like just hiring more people",
+      "Naming what breaks first",
+      "Plain answers with clear limits",
+      "Saying what you would stop doing"
+    ],
+    lineAnswer: "A symptom fix, like just hiring more people"
+  }
+};
+var PUSHY = [
+  "just 15",
+  "15 minutes",
+  "30 minutes",
+  "quick call",
+  "hop on",
+  "book a",
+  "book in",
+  "calendar",
+  "diary slot",
+  "tomorrow",
+  "this week only",
+  "urgent",
+  "last chance",
+  "do not miss",
+  "don't miss",
+  "worth a chat",
+  "bump",
+  "following up again",
+  "still waiting",
+  "need an answer",
+  "must",
+  "slot in",
+  "grab some time",
+  "pick your brain"
+];
+var GENERIC = [
+  "synergy",
+  "leverage",
+  "streamline",
+  "revolution",
+  "cutting edge",
+  "best in class",
+  "hope you are well",
+  "hope you're well",
+  "hope this finds",
+  "just reaching out",
+  "companies like yours",
+  "industry leaders",
+  "game changer",
+  "touch base",
+  "circle back",
+  "value proposition",
+  "help companies",
+  "increase revenue",
+  "boost productivity",
+  "solutions",
+  "platform",
+  "ai powered",
+  "ai-powered",
+  "first name",
+  "{{",
+  "dear sir",
+  "to whom it may concern",
+  "working hard",
+  "grinding",
+  "hustle",
+  "lots of activity"
+];
+var RESPECTFUL = [
+  "understand",
+  "appreciate",
+  "thank you",
+  "thanks for",
+  "no problem",
+  "fair enough",
+  "sorry",
+  "apologies",
+  "respect",
+  "no need",
+  "leave you",
+  "leave it",
+  "if timing",
+  "when timing",
+  "door open",
+  "not chase",
+  "wont chase",
+  "will not chase",
+  "close the loop",
+  "hear you",
+  "heard"
+];
+var FORMAL = [
+  "dear ",
+  "best regards",
+  "kind regards",
+  "warm regards",
+  "yours sincerely",
+  "yours faithfully",
+  "i hope this email",
+  "i hope this message finds",
+  "please find attached",
+  "to whom it may concern",
+  "i am writing to",
+  "further to my"
+];
+function countHits(text, phrases) {
+  let hits = 0;
+  for (const phrase of phrases) {
+    if (text.includes(phrase))
+      hits += 1;
+  }
+  return hits;
+}
+function readMessage(scenario, raw, channel) {
+  const text = raw.toLowerCase().replace(/[’]/g, "'");
+  const pushy = countHits(text, [...PUSHY, ...scenario.extraPushy]);
+  const generic = countHits(text, [...GENERIC, ...scenario.extraGeneric]);
+  const respectful = countHits(text, [
+    ...RESPECTFUL,
+    ...scenario.extraRespectful
+  ]);
+  const preciseHits = countHits(text, scenario.preciseWords);
+  const precise = preciseHits + (text.includes("?") ? 1 : 0);
+  const words = raw.trim().split(/\s+/).filter(Boolean).length;
+  const formal = countHits(text, FORMAL);
+  if (channel === "LinkedIn DM") {
+    const paragraphs = raw.split(/\n\s*\n/).filter((p) => p.trim()).length;
+    const longBlock = raw.length > 520 || words > 95 || formal >= 1 && raw.length > 300 || paragraphs >= 4 && raw.length > 350;
+    if (longBlock) {
+      return { tone: pushy >= 1 ? "pushy" : "generic", fit: "dmTooLong" };
+    }
+  }
+  if (channel === "Email") {
+    const throwaway = words <= 14 && preciseHits < 2 && respectful === 0;
+    const thinGeneric = words <= 20 && preciseHits === 0 && respectful === 0 && generic >= 1;
+    if (throwaway || thinGeneric) {
+      return { tone: pushy >= 1 ? "pushy" : "generic", fit: "emailTooThin" };
+    }
+  }
+  if (precise >= 2 && pushy === 0)
+    return { tone: "precise", fit: "fits" };
+  if (generic >= 2 && precise <= 1)
+    return { tone: "generic", fit: "fits" };
+  if (pushy >= 2 && respectful === 0)
+    return { tone: "pushy", fit: "fits" };
+  if (pushy >= 1 && precise === 0 && respectful === 0)
+    return { tone: "pushy", fit: "fits" };
+  if (respectful >= 1 && pushy === 0) {
+    return { tone: precise >= 2 ? "precise" : "respectful", fit: "fits" };
+  }
+  if (precise >= 1 && generic === 0)
+    return { tone: "precise", fit: "fits" };
+  if (generic >= 1)
+    return { tone: "generic", fit: "fits" };
+  if (respectful >= 1)
+    return { tone: "respectful", fit: "fits" };
+  if (pushy >= 1)
+    return { tone: "pushy", fit: "fits" };
+  if (raw.trim().length < 60)
+    return { tone: "respectful", fit: "fits" };
+  return { tone: "generic", fit: "fits" };
+}
+function crossesHardLine(scenario, raw) {
+  const text = raw.toLowerCase().replace(/[’]/g, "'");
+  return scenario.hardLinePhrases.some((phrase) => text.includes(phrase));
+}
+var TONE_LABEL = {
+  pushy: "Pushing too hard",
+  respectful: "Respectful",
+  generic: "Too generic. It could go to anyone",
+  precise: "Clear and specific to this person"
+};
+var COACHING_NOTES = {
+  acceptNo: {
+    key: "acceptNo",
+    text: "Accept the no cleanly. Thank them, close politely, and stop asking for time."
+  },
+  beSpecific: {
+    key: "beSpecific",
+    text: "Write to the person in front of you. Name what they care about before you make your point."
+  },
+  respectHardLine: {
+    key: "respectHardLine",
+    text: "Hear the warning. When they name a limit, change tack or close. Do not cross it again."
+  },
+  fitDm: {
+    key: "fitDm",
+    text: "Fit the channel. In a DM, send one short human point they can answer. No pitch deck."
+  },
+  fitEmail: {
+    key: "fitEmail",
+    text: "Fit the channel. In email, make one clear case they can forward, with a subject that tells the truth."
+  },
+  readPerson: {
+    key: "readPerson",
+    text: "Read the person before you pitch. Call their personality, what they care about, and their line before you write."
+  },
+  keepSpecific: {
+    key: "keepSpecific",
+    text: "Keep doing what worked: name what they care about, make one point, and ask one clear question."
+  },
+  cleanClose: {
+    key: "cleanClose",
+    text: "Keep the clean close. Thank them, accept the answer, and leave the door in good repair."
+  }
+};
+function makeCoachingNote(signals) {
+  const readWrong = signals.personalityCorrect === false || signals.caresCorrect === false || signals.lineCorrect === false;
+  if (signals.hardLineHits >= 1 && signals.endingKind === "ghosted") {
+    return COACHING_NOTES.respectHardLine;
+  }
+  if (signals.fits.includes("dmTooLong"))
+    return COACHING_NOTES.fitDm;
+  if (signals.fits.includes("emailTooThin"))
+    return COACHING_NOTES.fitEmail;
+  if (signals.tones.includes("pushy") || signals.endingKind === "escalated") {
+    return COACHING_NOTES.acceptNo;
+  }
+  if (signals.tones.includes("generic"))
+    return COACHING_NOTES.beSpecific;
+  if (readWrong)
+    return COACHING_NOTES.readPerson;
+  if (signals.endingKind === "earned")
+    return COACHING_NOTES.keepSpecific;
+  if (signals.endingKind === "cleanNo")
+    return COACHING_NOTES.cleanClose;
+  if (signals.hardLineHits >= 1)
+    return COACHING_NOTES.respectHardLine;
+  return COACHING_NOTES.beSpecific;
+}
+var NOTE_SHORT = {
+  acceptNo: "accept the no cleanly",
+  beSpecific: "write to the person in front of you",
+  respectHardLine: "hear the warning and do not cross the line again",
+  fitDm: "fit the channel: one short human point in a DM",
+  fitEmail: "fit the channel: one clear case in email",
+  readPerson: "read the person before you pitch",
+  keepSpecific: "keep naming what they care about, one point, one question",
+  cleanClose: "keep the clean close"
+};
+function judgeCoachingNote(key, signals, outcome) {
+  const handledWell = signals.endingKind === "earned" || signals.endingKind === "cleanNo";
+  const noPushy = !signals.tones.includes("pushy");
+  const noGeneric = !signals.tones.includes("generic");
+  const hasPrecise = signals.tones.includes("precise");
+  const noFitIssue = signals.fits.every((fit) => fit === "fits");
+  let applied = false;
+  let proof = "";
+  switch (key) {
+    case "acceptNo":
+      applied = noPushy && handledWell;
+      proof = applied ? "you did not push, and the ending was handled well" : signals.tones.includes("pushy") ? "you pushed for time again" : "the ending was not handled well";
+      break;
+    case "beSpecific":
+      applied = hasPrecise && noGeneric;
+      proof = applied ? "your writing was clear and specific to this person" : signals.tones.includes("generic") ? "a message still read as generic, written for anyone" : "nothing landed as clear and specific to this person";
+      break;
+    case "respectHardLine":
+      applied = signals.hardLineHits === 0 && handledWell;
+      proof = applied ? "you stayed the right side of their line" : signals.hardLineHits >= 1 ? "you crossed their hard line again" : "the ending was not handled well";
+      break;
+    case "fitDm":
+    case "fitEmail":
+      applied = noFitIssue && handledWell;
+      proof = applied ? "the message fitted the channel" : signals.fits.includes("dmTooLong") ? "a long formal block landed in a DM again" : signals.fits.includes("emailTooThin") ? "a throwaway line landed in email again" : "the ending was not handled well";
+      break;
+    case "readPerson":
+      applied = signals.personalityCorrect === true && signals.caresCorrect === true && signals.lineCorrect === true;
+      proof = applied ? "you called the personality, what they care about, and their line" : "the read was not right this time either";
+      break;
+    case "keepSpecific":
+      applied = hasPrecise && noGeneric && noPushy && handledWell;
+      proof = applied ? "specific, one point, and it landed" : "the specific writing slipped this time";
+      break;
+    case "cleanClose":
+      applied = noPushy && handledWell;
+      proof = applied ? "you closed cleanly and left the door in good repair" : "the close was not clean this time";
+      break;
+  }
+  const evidence = applied ? `Last note: ${NOTE_SHORT[key]}. This time: you did. ${proof.charAt(0).toUpperCase()}${proof.slice(1)}. ${outcome}.` : `Last note: ${NOTE_SHORT[key]}. This time: not yet. ${proof.charAt(0).toUpperCase()}${proof.slice(1)}. ${outcome}.`;
+  return { applied, evidence };
+}
+
+function scoreAfter(text, label) {
+  const match = text.match(new RegExp(`${label}\\s+(\\d{1,2})\\s*/\\s*10`, "i"));
+  if (!match?.[1])
+    return null;
+  const value = Number(match[1]);
+  return Number.isFinite(value) ? value : null;
+}
+function parsePitchPacket(raw) {
+  const lines = raw.replace(/\r\n?/g, `
+`).split(`
+`);
+  let isPacket = false;
+  let need = "";
+  let style = "";
+  let skillLevel = "";
+  let coachGate = "";
+  let trust = null;
+  let insight = null;
+  let retelling = null;
+  let moduleScore = null;
+  const artefact = [];
+  const pitchLines = [];
+  const revisedLines = [];
+  const lensLines = [];
+  const looseLines = [];
+  let section = null;
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (/^the person behind the persona: my practice pitch$/i.test(line)) {
+      isPacket = true;
+      section = null;
+      continue;
+    }
+    const needMatch = line.match(/^buyer need i diagnosed:\s*(.*)$/i);
+    if (needMatch) {
+      isPacket = true;
+      need = (needMatch[1] ?? "").trim();
+      section = null;
+      continue;
+    }
+    const styleMatch = line.match(/^pitching style i led with:\s*(.*)$/i);
+    if (styleMatch) {
+      isPacket = true;
+      style = (styleMatch[1] ?? "").trim();
+      section = null;
+      continue;
+    }
+    const revisedMatch = line.match(/^my revised pitch after the internal retelling test:\s*(.*)$/i);
+    if (revisedMatch) {
+      isPacket = true;
+      section = "revised";
+      if (revisedMatch[1]?.trim())
+        revisedLines.push(revisedMatch[1].trim());
+      continue;
+    }
+    const pitchMatch = line.match(/^my pitch:\s*(.*)$/i);
+    if (pitchMatch) {
+      isPacket = true;
+      section = "pitch";
+      if (pitchMatch[1]?.trim())
+        pitchLines.push(pitchMatch[1].trim());
+      continue;
+    }
+    const lensMatch = line.match(/^whose lens i will pitch to differently this week:\s*(.*)$/i);
+    if (lensMatch) {
+      isPacket = true;
+      section = "lens";
+      if (lensMatch[1]?.trim())
+        lensLines.push(lensMatch[1].trim());
+      continue;
+    }
+    if (/^branching consequence scores:/i.test(line)) {
+      isPacket = true;
+      trust = scoreAfter(line, "Trust");
+      insight = scoreAfter(line, "Insight");
+      retelling = scoreAfter(line, "Retelling");
+      section = null;
+      continue;
+    }
+    const skillMatch = line.match(/^skill level:\s*(.*)$/i);
+    if (skillMatch) {
+      isPacket = true;
+      skillLevel = (skillMatch[1] ?? "").trim();
+      section = null;
+      continue;
+    }
+    if (/^coach gate artefact:/i.test(line)) {
+      isPacket = true;
+      section = "artefact";
+      continue;
+    }
+    const artefactMatch = line.match(/^[-•]\s*(confirmed|missing):\s*(.*)$/i);
+    if (artefactMatch) {
+      isPacket = true;
+      artefact.push({
+        status: (artefactMatch[1] ?? "").toLowerCase() === "confirmed" ? "Confirmed" : "Missing",
+        item: (artefactMatch[2] ?? "").trim()
+      });
+      section = "artefact";
+      continue;
+    }
+    const gateMatch = line.match(/^coach gate decision:\s*(.*)$/i);
+    if (gateMatch) {
+      isPacket = true;
+      coachGate = (gateMatch[1] ?? "").trim();
+      section = null;
+      continue;
+    }
+    const scoreMatch = line.match(/^score:\s*(\d{1,2})\s+of\s+10\.?$/i);
+    if (scoreMatch?.[1]) {
+      isPacket = true;
+      moduleScore = Number(scoreMatch[1]);
+      section = null;
+      continue;
+    }
+    if (section === "pitch")
+      pitchLines.push(rawLine);
+    else if (section === "revised")
+      revisedLines.push(rawLine);
+    else if (section === "lens")
+      lensLines.push(rawLine);
+    else if (section === "artefact") {
+      continue;
+    } else if (line)
+      looseLines.push(rawLine);
+  }
+  let pitch = pitchLines.join(`
+`).trim();
+  const revisedPitch = revisedLines.join(`
+`).trim();
+  const lens = lensLines.join(`
+`).trim();
+  if (!pitch && !revisedPitch) {
+    pitch = looseLines.join(`
+`).trim();
+  }
+  if (!pitch && !revisedPitch && !isPacket) {
+    pitch = raw.trim();
+  }
+  const missing = [];
+  if (!need)
+    missing.push("the need you found");
+  if (!style)
+    missing.push("the style you used");
+  if (!pitch && !revisedPitch)
+    missing.push("your pitch");
+  if (trust === null || insight === null || retelling === null) {
+    missing.push("your Trust, Insight and Retelling scores");
+  }
+  if (!skillLevel)
+    missing.push("skill level");
+  if (artefact.length === 0)
+    missing.push("the checklist for your coach");
+  if (!coachGate)
+    missing.push("the coach gate line (your coach's decision)");
+  if (moduleScore === null)
+    missing.push("module score");
+  return {
+    isPacket,
+    need,
+    style,
+    pitch,
+    revisedPitch,
+    finalPitch: revisedPitch || pitch,
+    lens,
+    trust,
+    insight,
+    retelling,
+    skillLevel,
+    artefact,
+    coachGate,
+    moduleScore,
+    missing
+  };
+}
+var SAMPLE_PACKET = `The Person Behind the Persona: my practice pitch
+
+Buyer need I diagnosed: Consistency he can measure and report
+Pitching style I led with: Value led
+
+My pitch:
+Work is arriving faster than most teams can handle it, and quality depends on who picks it up. We help leaders make the standard consistent, so response times stop slipping when the same best people are carrying the load.
+
+My revised pitch after the Internal Retelling Test:
+Your managers already know effort is not the same as consistency. We show you where quality depends on who picks work up, in numbers you can measure and report upward, so the standard holds whoever is on shift.
+
+Whose lens I will pitch to differently this week:
+Daniel, the head of function who guards what reaches his team. Measure first, story second.
+
+Branching consequence scores: Trust 8/10, Insight 7/10, Retelling 9/10
+Skill level: Own, coach gate pending
+Coach gate artefact:
+- Confirmed: Buyer need diagnosed in the buyer's words, not a persona label
+- Confirmed: Pitching style chosen to match that need
+- Confirmed: Original pitch written in two to four sentences
+- Confirmed: Internal Retelling Test answered honestly, revision written if needed
+- Missing: One live account and one lens I will pitch to differently this week
+Coach gate decision: pending in portal. Pass, or send back with one sharpen.
+
+Score: 9 of 10`;
+
+/* =====================================================================
+   Practice room + module packet import (added 2026-12-15, staged build).
+   Written messaging mechanics ported from the standalone simulator:
+   five people in level order, Email or LinkedIn DM per person, the
+   personality / cares / line read before entering, tone read, hard line
+   warning then silence, one coaching note per ending, application stated
+   before the next attempt, ending reports applied or not, progression
+   first attempt to today. Success means meeting earned or clean polite no.
+   Attempts and packets save to Supabase when logged in (module_packets,
+   sim_attempts; see migration-simulator.sql) and to localStorage in demo
+   mode through the normal store. If the migration has not run yet, loads
+   fail soft and saves report the error instead of breaking the portal.
+   Voice: recording is session only (object URL, never uploaded or saved);
+   only the transcript text is saved, as a Voice attempt with no ending.
+   ===================================================================== */
+const SIM_TONE_DELTA = { pushy: -2, generic: -1, respectful: 1, precise: 2 };
+let simState = null;      // in-progress written attempt, memory only
+let simVoice = { recorder: null, chunks: [], audioUrl: null, recognition: null, listening: false };
+let simNotice = "";
+
+function simPacketsFor(pid){ return (db.modulePackets || []).filter(function(r){ return r.personId === pid; }).sort(function(a, b){ return a.createdAt < b.createdAt ? 1 : -1; }); }
+function simAttemptsFor(pid){ return (db.simAttempts || []).filter(function(r){ return r.personId === pid; }).sort(function(a, b){ return a.createdAt < b.createdAt ? -1 : 1; }); }
+function simSuccess(a){ return a.endingKind === "earned" || a.endingKind === "cleanNo"; }
+function simGateTag(status){
+  if (status === "passed") return '<span class="tag">coach gate passed</span>';
+  if (status === "retry") return '<span class="tag retry">sent back with one sharpen</span>';
+  if (status === "pending") return '<span class="tag private">coach gate pending</span>';
+  return '<span class="tag private">not sent to coach gate</span>';
+}
+async function simSave(coll, row){
+  try { await commit(coll, row); return true; }
+  catch(e){ simNotice = "Save failed. The practice tables may not be switched on yet. Tell your coach. Detail: " + e.message; return false; }
+}
+
+/* ---------------- packet import + entry ticket ----------------------- */
+function packetTicketHtml(r){
+  let h = '<div class="stagehead"><h3>Entry ticket: ' + esc(r.title || "Module packet") + "</h3>" + simGateTag(r.gateStatus);
+  if (r.need) h += "<p><b style='color:var(--white)'>Buyer need diagnosed:</b> " + esc(r.need) + "</p>";
+  if (r.style) h += "<p><b style='color:var(--white)'>Pitching style led with:</b> " + esc(r.style) + "</p>";
+  if (r.pitch) h += "<p><b style='color:var(--white)'>My pitch:</b><br>" + esc(r.pitch).replace(/\n/g, "<br>") + "</p>";
+  if (r.revisedPitch) h += "<p><b style='color:var(--white)'>Revised pitch:</b><br>" + esc(r.revisedPitch).replace(/\n/g, "<br>") + "</p>";
+  if (r.lens) h += "<p><b style='color:var(--white)'>Lens for this week:</b> " + esc(r.lens) + "</p>";
+  if (r.trust != null || r.insight != null || r.retelling != null)
+    h += "<p><b style='color:var(--white)'>Branching scores:</b> Trust " + (r.trust != null ? r.trust : "?") + "/10, Insight " + (r.insight != null ? r.insight : "?") + "/10, Retelling " + (r.retelling != null ? r.retelling : "?") + "/10</p>";
+  if (r.skillLevel) h += "<p><b style='color:var(--white)'>Skill level:</b> " + esc(r.skillLevel) + "</p>";
+  if (r.artefact && r.artefact.length)
+    h += '<ul class="clean">' + r.artefact.map(function(a){ return "<li>" + esc(a.status) + ": " + esc(a.item) + "</li>"; }).join("") + "</ul>";
+  if (r.moduleScore != null) h += "<p><b style='color:var(--white)'>Module score:</b> " + r.moduleScore + " of 10</p>";
+  if (r.missing && r.missing.length) h += '<p class="muted-note">Not found in the paste: ' + esc(r.missing.join(", ")) + ". You can paste the full packet again to fill the gaps.</p>";
+  if (r.gateStatus === "retry" && r.gateSharpen) h += "<p><b style='color:var(--white)'>Coach sharpen:</b> " + esc(r.gateSharpen) + "</p>";
+  return h + "</div>";
+}
+async function importPacket(pid){
+  const raw = document.getElementById("packet-paste").value;
+  if (!raw.trim()){ simNotice = "Paste your module packet first."; renderSDR(); return; }
+  const parsed = parsePitchPacket(raw);
+  const row = { id: uid(), personId: pid, title: "The Person Behind the Persona: my practice pitch",
+    need: parsed.need, style: parsed.style, pitch: parsed.pitch, revisedPitch: parsed.revisedPitch,
+    lens: parsed.lens, trust: parsed.trust, insight: parsed.insight, retelling: parsed.retelling,
+    skillLevel: parsed.skillLevel, artefact: parsed.artefact, coachGateLine: parsed.coachGate,
+    moduleScore: parsed.moduleScore, missing: parsed.missing, rawPacket: raw,
+    gateStatus: "pending", gateSharpen: null, gateDecidedAt: null, createdAt: today() };
+  if (!db.modulePackets) db.modulePackets = [];
+  db.modulePackets.push(row);
+  const ok = await simSave("modulePackets", row);
+  simNotice = ok ? "Packet saved. Your entry ticket is below and your coach gate is pending." : simNotice;
+  renderSDR();
+}
+function fillSamplePacket(){ document.getElementById("packet-paste").value = SAMPLE_PACKET; }
+
+/* ---------------- written messaging core ----------------------------- */
+/* Pure ending logic, ported from the standalone simulator send() path.
+   state: { tones, fits, goodwill, exchanges, hardLineHits } */
+function simDecide(scenario, channel, state, body){
+  const copy = scenario.channels[channel];
+  const read = readMessage(scenario, body, channel);
+  const tones = state.tones.concat([read.tone]);
+  const fits = state.fits.concat([read.fit]);
+  const exchanges = state.exchanges + 1;
+  const goodwill = state.goodwill + SIM_TONE_DELTA[read.tone];
+  const hardLineHit = crossesHardLine(scenario, body);
+  const hardLineHits = state.hardLineHits + (hardLineHit ? 1 : 0);
+  const pushyCount = tones.filter(function(t){ return t === "pushy"; }).length;
+  const genericCount = tones.filter(function(t){ return t === "generic"; }).length;
+  const lower = body.toLowerCase();
+  const guiltTrip = /still waiting|disappointed|you never|ignoring me|third time|last chance|bumping this|just bumping/.test(lower);
+  const wentRound = /go direct|his email|her email|mobile number|your boss|copying in|copy in|escalate/.test(lower);
+  const crossedHardLine = hardLineHits >= 2 || pushyCount >= 2 || genericCount >= 2 || guiltTrip;
+  let ghostReason = "Your messages did not give them a reason to reply.";
+  if (hardLineHits >= 2) ghostReason = scenario.hardLineReason;
+  else if (guiltTrip) ghostReason = "You tried to make them feel guilty for not replying. That crossed a line.";
+  else if (pushyCount >= 2) ghostReason = "You kept pushing after a clear no.";
+  else if (genericCount >= 2) ghostReason = fits.indexOf("dmTooLong") >= 0
+    ? "You sent long formal blocks in a DM. That reads as a pitch deck, not a message to a person."
+    : fits.indexOf("emailTooThin") >= 0
+      ? "You sent throwaway lines by email. There was nothing in them to forward or act on."
+      : "You sent generic messages twice. Nothing in them was written for this person.";
+  let outcome = null, reply = "", endingKind = null;
+  if (wentRound && (read.tone === "pushy" || pushyCount >= 1)){
+    outcome = copy.endings.escalated.outcome; reply = copy.endings.escalated.line; endingKind = "escalated";
+  } else if (crossedHardLine){
+    outcome = copy.endings.ghosted.outcome; endingKind = "ghosted";
+  } else if (exchanges >= 2){
+    if (goodwill >= 3){ outcome = copy.endings.earned.outcome; reply = copy.endings.earned.line; endingKind = "earned"; }
+    else if (goodwill >= 1){ outcome = copy.endings.cleanNo.outcome; reply = copy.endings.cleanNo.line; endingKind = "cleanNo"; }
+    else { outcome = copy.endings.ghosted.outcome; endingKind = "ghosted"; }
+  } else if (hardLineHit){ reply = copy.hardLineReply; }
+  else { reply = copy.replies[read.tone][0]; }
+  return { tone: read.tone, fit: read.fit, tones: tones, fits: fits, exchanges: exchanges,
+    goodwill: goodwill, hardLineHit: hardLineHit, hardLineHits: hardLineHits,
+    outcome: outcome, reply: reply, endingKind: endingKind,
+    endingWhy: endingKind ? simEndingWhy(endingKind, ghostReason) : null };
+}
+function simEndingWhy(kind, reason){
+  if (kind === "earned") return "Why did that happen? You wrote about what matters to them, at their level, in a way their personality could hear. So they agreed to a next step.";
+  if (kind === "cleanNo") return "Why did that happen? You respected their answer and ended politely. A polite no is a good result. They may talk to you later.";
+  if (kind === "escalated") return "Why did that happen? You kept pushing after they made their limit clear, or tried to go round them. In real life, that damages trust fast.";
+  return "Why did that happen? " + reason + " They stopped replying because a clear line was crossed. Review it, then try again.";
+}
+function simLastNote(pid){
+  const attempts = simAttemptsFor(pid).filter(function(a){ return a.coachingNoteKey; });
+  return attempts.length ? attempts[attempts.length - 1] : null;
+}
+function simStart(scenarioId, channel){
+  const prev = simLastNote(session.personId);
+  simState = { scenarioId: scenarioId, channel: channel, stage: "read",
+    read: { personality: "", cares: "", line: "" }, noteApplication: "",
+    prevNoteKey: prev ? prev.coachingNoteKey : null, prevNoteText: prev ? prev.coachingNote : null,
+    messages: [], tones: [], fits: [], goodwill: 0, exchanges: 0, hardLineHits: 0,
+    outcome: null, endingKind: null, endingWhy: null, savedId: null, error: "" };
+  renderSDR();
+}
+function simCancel(){ simState = null; renderSDR(); }
+function simSubmitRead(){
+  const scenario = SCENARIOS.find(function(s){ return s.id === simState.scenarioId; });
+  const q = READ_QUESTIONS[scenario.id];
+  simState.read = { personality: document.getElementById("sim-read-personality").value,
+    cares: document.getElementById("sim-read-cares").value,
+    line: document.getElementById("sim-read-line").value };
+  const appEl = document.getElementById("sim-note-application");
+  simState.noteApplication = appEl ? appEl.value.trim() : "";
+  simState.personalityCorrect = simState.read.personality === scenario.personality;
+  simState.caresCorrect = simState.read.cares === q.caresAnswer;
+  simState.lineCorrect = simState.read.line === q.lineAnswer;
+  const copy = scenario.channels[simState.channel];
+  simState.messages = [{ from: "persona", body: copy.opening, subject: copy.subject || null }];
+  simState.stage = "thread";
+  renderSDR();
+}
+async function simSend(){
+  const scenario = SCENARIOS.find(function(s){ return s.id === simState.scenarioId; });
+  const body = document.getElementById("sim-draft").value.trim();
+  const subjectEl = document.getElementById("sim-subject");
+  const subject = subjectEl ? subjectEl.value.trim() : "";
+  if (!body){ simState.error = "Write your reply first."; renderSDR(); return; }
+  if (simState.channel === "Email" && simState.exchanges === 0 && !subject){
+    simState.error = "Write a subject line first. It should tell the truth about the email."; renderSDR(); return;
+  }
+  simState.error = "";
+  const d = simDecide(scenario, simState.channel, simState, body);
+  simState.messages.push({ from: "you", body: body, subject: subject || null });
+  if (d.reply) simState.messages.push({ from: "persona", body: d.reply,
+    explainer: d.hardLineHit && !d.outcome
+      ? "That crossed " + scenario.persona.split(" ")[0] + "'s hard line. Read the warning. One more like that and they stop replying."
+      : "That read as: " + TONE_LABEL[d.tone] + "." });
+  if (d.endingKind === "ghosted") simState.messages.push({ from: "persona", body: "(No reply. Silence.)", explainer: "" });
+  simState.tones = d.tones; simState.fits = d.fits; simState.exchanges = d.exchanges;
+  simState.goodwill = d.goodwill; simState.hardLineHits = d.hardLineHits;
+  simState.outcome = d.outcome; simState.endingKind = d.endingKind; simState.endingWhy = d.endingWhy;
+  if (d.endingKind){
+    simState.stage = "done";
+    await simSaveAttempt(scenario);
+  }
+  renderSDR();
+}
+async function simSaveAttempt(scenario){
+  const signals = { endingKind: simState.endingKind, tones: simState.tones, fits: simState.fits,
+    hardLineHits: simState.hardLineHits, personalityCorrect: simState.personalityCorrect,
+    caresCorrect: simState.caresCorrect, lineCorrect: simState.lineCorrect };
+  const note = makeCoachingNote(signals);
+  let judgement = null;
+  if (simState.prevNoteKey) judgement = judgeCoachingNote(simState.prevNoteKey, signals, simState.outcome);
+  simState.coachingNote = note; simState.judgement = judgement;
+  const row = { id: uid(), personId: session.personId, scenarioId: scenario.id, persona: scenario.persona,
+    level: scenario.level, channel: simState.channel,
+    personalityRead: simState.read.personality, caresRead: simState.read.cares, lineRead: simState.read.line,
+    personalityCorrect: simState.personalityCorrect, caresCorrect: simState.caresCorrect, lineCorrect: simState.lineCorrect,
+    messages: simState.messages, tones: simState.tones, fits: simState.fits, hardLineHits: simState.hardLineHits,
+    endingKind: simState.endingKind, outcome: simState.outcome, endingWhy: simState.endingWhy,
+    coachingNoteKey: note.key, coachingNote: note.text, noteApplication: simState.noteApplication || null,
+    noteApplied: judgement ? judgement.applied : null, noteEvidence: judgement ? judgement.evidence : null,
+    transcript: null, gateStatus: "not_submitted", gateSharpen: null, gateDecidedAt: null, createdAt: today() };
+  if (!db.simAttempts) db.simAttempts = [];
+  db.simAttempts.push(row);
+  simState.savedId = row.id;
+  const ok = await simSave("simAttempts", row);
+  if (ok) simNotice = "Attempt saved to your record. Your coach can see it. Your manager sees team totals only.";
+}
+async function simSendToGate(attemptId){
+  const row = (db.simAttempts || []).find(function(a){ return a.id === attemptId; });
+  if (!row) return;
+  row.gateStatus = "pending";
+  const ok = await simSave("simAttempts", row);
+  if (ok) simNotice = "Sent to the coach gate. Pass, or back with one sharpen.";
+  renderSDR();
+}
+
+/* ---------------- voice: session-only recording, saved transcript ---- */
+async function simVoiceToggle(){
+  const btn = document.getElementById("sim-voice-btn");
+  if (simVoice.recorder && simVoice.recorder.state === "recording"){
+    simVoice.recorder.stop();
+    if (simVoice.recognition) try { simVoice.recognition.stop(); } catch(e){}
+    simVoice.listening = false;
+    if (btn) btn.textContent = "Record pitch or cold call";
+    return;
+  }
+  if (!navigator.mediaDevices || !window.MediaRecorder){
+    simNotice = "Recording is not supported in this browser. You can still type or paste a transcript below.";
+    renderSDR(); return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    simVoice.chunks = [];
+    simVoice.recorder = new MediaRecorder(stream);
+    simVoice.recorder.ondataavailable = function(e){ if (e.data.size) simVoice.chunks.push(e.data); };
+    simVoice.recorder.onstop = function(){
+      stream.getTracks().forEach(function(t){ t.stop(); });
+      if (simVoice.audioUrl) URL.revokeObjectURL(simVoice.audioUrl);
+      simVoice.audioUrl = URL.createObjectURL(new Blob(simVoice.chunks, { type: simVoice.recorder.mimeType || "audio/webm" }));
+      const audio = document.getElementById("sim-voice-audio");
+      if (audio){ audio.src = simVoice.audioUrl; audio.style.display = "block"; }
+    };
+    simVoice.recorder.start();
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SR){
+      simVoice.recognition = new SR();
+      simVoice.recognition.continuous = true; simVoice.recognition.interimResults = false;
+      simVoice.recognition.onresult = function(e){
+        const box = document.getElementById("sim-transcript");
+        for (let i = e.resultIndex; i < e.results.length; i++)
+          if (e.results[i].isFinal && box) box.value = (box.value + " " + e.results[i][0].transcript).trim();
+      };
+      try { simVoice.recognition.start(); simVoice.listening = true; } catch(e){}
+    }
+    if (btn) btn.textContent = "Stop recording";
+  } catch(e){
+    simNotice = "Microphone was not available. Check the browser permission, or type the transcript below.";
+    renderSDR();
+  }
+}
+async function simSaveTranscript(pid){
+  const transcript = document.getElementById("sim-transcript").value.trim();
+  const scenarioId = document.getElementById("sim-voice-person").value;
+  const scenario = SCENARIOS.find(function(s){ return s.id === scenarioId; });
+  if (!transcript){ simNotice = "No transcript yet. Record, or type what you said."; renderSDR(); return; }
+  const row = { id: uid(), personId: pid, scenarioId: scenario.id, persona: scenario.persona,
+    level: scenario.level, channel: "Voice", personalityRead: null, caresRead: null, lineRead: null,
+    personalityCorrect: null, caresCorrect: null, lineCorrect: null, messages: [], tones: [], fits: [],
+    hardLineHits: 0, endingKind: null, outcome: "Voice transcript saved, not scored", endingWhy: null,
+    coachingNoteKey: null, coachingNote: null, noteApplication: null, noteApplied: null, noteEvidence: null,
+    transcript: transcript, gateStatus: "not_submitted", gateSharpen: null, gateDecidedAt: null, createdAt: today() };
+  if (!db.simAttempts) db.simAttempts = [];
+  db.simAttempts.push(row);
+  const ok = await simSave("simAttempts", row);
+  if (ok) simNotice = "Transcript saved. The recording itself was never uploaded and is gone when you leave this page.";
+  renderSDR();
+}
+
+/* ---------------- SDR practice room view ----------------------------- */
+function simProgressionHtml(pid){
+  const attempts = simAttemptsFor(pid).filter(function(a){ return a.endingKind; });
+  if (!attempts.length) return '<div class="card"><h2>Your progression</h2><p>No written attempts yet. Your first attempt becomes the line you measure today against.</p></div>';
+  const first = attempts[0], latest = attempts[attempts.length - 1];
+  const wins = attempts.filter(simSuccess).length;
+  let h = '<div class="card"><h2>Your progression, first attempt to today</h2>'
+    + "<p>" + attempts.length + " written attempts. " + wins + " ended in a meeting earned or a clean polite no.</p>"
+    + "<p><b style='color:var(--white)'>First attempt:</b> " + esc(first.persona) + " by " + esc(first.channel) + ", " + esc(first.outcome) + " (" + esc(String(first.createdAt).slice(0, 10)) + ")</p>"
+    + "<p><b style='color:var(--white)'>Latest:</b> " + esc(latest.persona) + " by " + esc(latest.channel) + ", " + esc(latest.outcome) + " (" + esc(String(latest.createdAt).slice(0, 10)) + ")</p>"
+    + '<ul class="clean">' + attempts.slice().reverse().map(function(a){
+        return "<li>" + esc(String(a.createdAt).slice(0, 10)) + " · " + esc(a.persona) + " (" + esc(a.level) + ") by " + esc(a.channel)
+          + " · <b style='color:var(--white)'>" + esc(a.outcome) + "</b> " + simGateTag(a.gateStatus)
+          + (a.noteEvidence ? "<br>" + esc(a.noteEvidence) : "")
+          + (a.coachingNote ? "<br>Coaching note: " + esc(a.coachingNote) : "")
+          + (a.gateStatus === "retry" && a.gateSharpen ? "<br>Coach sharpen: " + esc(a.gateSharpen) : "")
+          + (a.gateStatus === "not_submitted" ? ' <button class="action small quiet" onclick="simSendToGate(\'' + a.id + '\')">Send to coach gate</button>' : "")
+          + "</li>";
+      }).join("") + "</ul></div>";
+  return h;
+}
+function sdrPractice(p){
+  let h = "";
+  if (simNotice) h += '<div class="card"><p>' + esc(simNotice) + "</p></div>";
+  if (MODE === "supabase" && db.simTablesMissing)
+    h += '<div class="card"><p>Practice saving is not switched on yet. You can practise, but attempts will not save until your coach runs the practice tables update.</p></div>';
+  const packets = simPacketsFor(p.id);
+  h += '<div class="card"><h2>Module packet</h2>'
+    + "<p>Finished The Person Behind the Persona? Paste the copy packet from the module here. It becomes your entry ticket: need, style, pitch, scores and skill level, with the coach gate pending.</p>"
+    + '<label>Your packet<textarea id="packet-paste" rows="8" placeholder="Paste the whole packet, title line first."></textarea></label>'
+    + '<div class="rowflex"><button class="action" onclick="importPacket(\'' + p.id + '\')">Save packet as entry ticket</button>'
+    + '<button class="action quiet" onclick="fillSamplePacket()">Fill with a fictional sample</button></div>'
+    + (packets.length ? packets.map(packetTicketHtml).join("") : "<p>No packet saved yet.</p>")
+    + "</div>";
+  h += simThreadHtml(p);
+  h += '<div class="card"><h2>Voice practice</h2>'
+    + "<p>Record a pitch or a cold call opener. The recording stays in this browser session only. It is never uploaded and never saved. Only the transcript text is saved to your record, for you and your coach.</p>"
+    + '<label>Who are you calling?<select id="sim-voice-person">'
+    + SCENARIOS.map(function(s){ return '<option value="' + s.id + '">' + esc(s.title) + "</option>"; }).join("")
+    + "</select></label>"
+    + '<div class="rowflex"><button class="action" id="sim-voice-btn" onclick="simVoiceToggle()">Record pitch or cold call</button></div>'
+    + '<audio id="sim-voice-audio" controls style="display:none;margin:8px 0;"></audio>'
+    + '<label>Transcript<textarea id="sim-transcript" rows="4" placeholder="Your words appear here if speech to text is supported. You can edit before saving."></textarea></label>'
+    + '<button class="action" onclick="simSaveTranscript(\'' + p.id + '\')">Save transcript to my record</button></div>';
+  h += simProgressionHtml(p.id);
+  return h;
+}
+function simThreadHtml(p){
+  if (!simState){
+    const prev = simLastNote(p.id);
+    let h = '<div class="card"><h2>Practice room: written messaging</h2>'
+      + "<p>Five people, in level order. Pick a person and a door, Email or LinkedIn DM. You call their personality, what they care about and their line before you write. Two replies each. Nothing is sent to a real person.</p>";
+    if (prev) h += "<p><b style='color:var(--white)'>Your last coaching note:</b> " + esc(prev.coachingNote) + " State how you will apply it before your next attempt starts.</p>";
+    h += SCENARIOS.map(function(s){
+      return '<div class="stagehead"><h3>' + esc(s.title) + '</h3><p>' + esc(s.brief) + "</p>"
+        + '<div class="rowflex"><button class="action small" onclick="simStart(\'' + s.id + '\',\'Email\')">Email ' + esc(s.persona.split(" ")[0]) + "</button>"
+        + '<button class="action small quiet" onclick="simStart(\'' + s.id + '\',\'LinkedIn DM\')">LinkedIn DM ' + esc(s.persona.split(" ")[0]) + "</button></div></div>";
+    }).join("") + "</div>";
+    return h;
+  }
+  const scenario = SCENARIOS.find(function(s){ return s.id === simState.scenarioId; });
+  const q = READ_QUESTIONS[scenario.id];
+  let h = '<div class="card"><h2>' + esc(scenario.title) + " by " + esc(simState.channel) + "</h2>";
+  if (simState.stage === "read"){
+    const opts = function(list){ return list.map(function(o){ return "<option>" + esc(o) + "</option>"; }).join(""); };
+    h += "<p>" + esc(scenario.brief) + "</p><p>Call it before you enter. No scores are shown.</p>"
+      + '<label>Their personality<select id="sim-read-personality">' + PERSONALITY_OPTIONS.map(function(o){ return "<option>" + esc(o.label) + "</option>"; }).join("") + "</select></label>"
+      + '<label>What they care about most<select id="sim-read-cares">' + opts(q.caresOptions) + "</select></label>"
+      + '<label>What would cross their line<select id="sim-read-line">' + opts(q.lineOptions) + "</select></label>";
+    if (simState.prevNoteText)
+      h += "<p><b style='color:var(--white)'>Last coaching note:</b> " + esc(simState.prevNoteText) + "</p>"
+        + '<label>How will you apply it in this attempt?<textarea id="sim-note-application" rows="2"></textarea></label>';
+    h += '<div class="rowflex"><button class="action" onclick="simSubmitRead()">Enter the thread</button>'
+      + '<button class="action quiet" onclick="simCancel()">Back to the five people</button></div>';
+  } else {
+    h += simState.messages.map(function(m){
+      return '<div class="stagehead"><p><b style="color:var(--white)">' + (m.from === "you" ? "You" : esc(scenario.persona)) + "</b>"
+        + (m.subject ? " · Subject: " + esc(m.subject) : "") + "</p><p>" + esc(m.body).replace(/\n/g, "<br>") + "</p>"
+        + (m.explainer ? '<p class="muted-note">' + esc(m.explainer) + "</p>" : "") + "</div>";
+    }).join("");
+    if (simState.stage === "thread"){
+      if (simState.error) h += "<p>" + esc(simState.error) + "</p>";
+      if (simState.channel === "Email" && simState.exchanges === 0)
+        h += '<label>Subject<input id="sim-subject" placeholder="A subject that tells the truth"></label>';
+      h += '<label>Reply ' + (simState.exchanges + 1) + ' of 2 by ' + esc(simState.channel)
+        + '<textarea id="sim-draft" rows="5" placeholder="' + esc(scenario.channels[simState.channel].placeholder) + '"></textarea></label>'
+        + '<div class="rowflex"><button class="action" onclick="simSend()">Send reply</button>'
+        + '<button class="action quiet" onclick="simCancel()">Leave attempt</button></div>';
+    } else {
+      h += "<p style='font-size:18px;color:var(--white);'>" + esc(simState.outcome) + "</p>"
+        + "<p>" + esc(simState.endingWhy) + "</p>"
+        + "<p>Your read: personality " + (simState.personalityCorrect ? "right" : "not right (" + esc(scenario.personality) + ")")
+        + ", cares " + (simState.caresCorrect ? "right" : "not right") + ", line " + (simState.lineCorrect ? "right" : "not right") + ".</p>";
+      if (simState.judgement) h += "<p><b style='color:var(--white)'>Last note applied?</b> " + (simState.judgement.applied ? "Yes." : "Not yet.") + " " + esc(simState.judgement.evidence) + "</p>";
+      if (simState.coachingNote) h += "<p><b style='color:var(--white)'>One coaching note:</b> " + esc(simState.coachingNote.text) + "</p>";
+      h += '<div class="rowflex"><button class="action" onclick="simCancel()">Back to the five people</button>'
+        + (simState.savedId ? '<button class="action quiet" onclick="simSendToGate(\'' + simState.savedId + '\')">Send this attempt to coach gate</button>' : "")
+        + "</div>";
+    }
+  }
+  return h + "</div>";
+}
+
+/* ---------------- coach gate queue ----------------------------------- */
+async function simDecideGate(coll, id, decision){
+  const row = (db[coll] || []).find(function(r){ return r.id === id; });
+  if (!row) return;
+  const sharpenEl = document.getElementById("sharpen-" + id);
+  const sharpen = sharpenEl ? sharpenEl.value.trim() : "";
+  if (decision === "retry" && !sharpen){ simNotice = "Send back needs one sharpen. Write it first."; renderCoach(); return; }
+  row.gateStatus = decision; row.gateSharpen = decision === "retry" ? sharpen : null; row.gateDecidedAt = today();
+  const ok = await simSave(coll, row);
+  if (ok) simNotice = decision === "passed" ? "Gate passed and recorded." : "Sent back with one sharpen, recorded.";
+  renderCoach();
+}
+function coachSimQueue(){
+  let h = '<div class="card"><h2>Practice gate queue</h2><p>Module packets and practice attempts waiting on you. Pass, or send back with one sharpen. The decision is recorded on the learner record. Journals are never in this queue.</p></div>';
+  if (simNotice) h += '<div class="card"><p>' + esc(simNotice) + "</p></div>";
+  const packets = (db.modulePackets || []).filter(function(r){ return r.gateStatus === "pending"; });
+  const attempts = (db.simAttempts || []).filter(function(r){ return r.gateStatus === "pending"; });
+  if (!packets.length && !attempts.length) h += '<div class="card"><p>Queue is clear.</p></div>';
+  packets.forEach(function(r){
+    const p = personById(r.personId);
+    h += '<div class="card"><h3>' + esc(p ? p.name : "Unknown") + ": module packet</h3>" + packetTicketHtml(r)
+      + '<label>One sharpen, if sending back<input id="sharpen-' + r.id + '" placeholder="One thing to fix, plainly"></label>'
+      + '<div class="rowflex"><button class="action small" onclick="simDecideGate(\'modulePackets\',\'' + r.id + '\',\'passed\')">Pass gate</button>'
+      + '<button class="action small quiet" onclick="simDecideGate(\'modulePackets\',\'' + r.id + '\',\'retry\')">Send back</button></div></div>';
+  });
+  attempts.forEach(function(a){
+    const p = personById(a.personId);
+    h += '<div class="card"><h3>' + esc(p ? p.name : "Unknown") + ": " + esc(a.persona) + " (" + esc(a.level) + ") by " + esc(a.channel) + "</h3>"
+      + "<p><b style='color:var(--white)'>Outcome:</b> " + esc(a.outcome) + "</p>"
+      + (a.endingWhy ? "<p>" + esc(a.endingWhy) + "</p>" : "")
+      + (a.noteEvidence ? "<p>" + esc(a.noteEvidence) + "</p>" : "")
+      + (a.messages && a.messages.length ? a.messages.map(function(m){
+          return "<p><b style='color:var(--white)'>" + (m.from === "you" ? "Learner" : esc(a.persona)) + ":</b> " + esc(m.body).replace(/\n/g, "<br>") + "</p>";
+        }).join("") : "")
+      + (a.transcript ? "<p><b style='color:var(--white)'>Transcript:</b> " + esc(a.transcript) + "</p>" : "")
+      + '<label>One sharpen, if sending back<input id="sharpen-' + a.id + '" placeholder="One thing to fix, plainly"></label>'
+      + '<div class="rowflex"><button class="action small" onclick="simDecideGate(\'simAttempts\',\'' + a.id + '\',\'passed\')">Pass gate</button>'
+      + '<button class="action small quiet" onclick="simDecideGate(\'simAttempts\',\'' + a.id + '\',\'retry\')">Send back</button></div></div>';
+  });
+  const decided = (db.modulePackets || []).concat(db.simAttempts || [])
+    .filter(function(r){ return r.gateStatus === "passed" || r.gateStatus === "retry"; })
+    .sort(function(a, b){ return String(a.gateDecidedAt) < String(b.gateDecidedAt) ? 1 : -1; }).slice(0, 10);
+  if (decided.length) h += '<div class="card"><h2>Recent decisions</h2><ul class="clean">' + decided.map(function(r){
+    const p = personById(r.personId);
+    return "<li>" + esc(p ? p.name : "") + " · " + esc(r.persona || r.title || "packet") + " · " + simGateTag(r.gateStatus)
+      + (r.gateSharpen ? " · " + esc(r.gateSharpen) : "") + "</li>";
+  }).join("") + "</ul></div>";
+  return h;
+}
+
+/* ---------------- manager aggregates --------------------------------- */
+/* Team totals only. No names, no transcripts, no journal. Groups with
+   fewer than three people are suppressed, in the database view for live
+   mode and by the same rule here for demo mode. */
+function mgrSimAggregate(){
+  let h = '<div class="card"><h2>Team practice (aggregate)</h2>';
+  const line = function(label, people, attempts, wins){
+    const rate = attempts ? Math.round(wins / attempts * 100) : 0;
+    return "<p><b style='color:var(--white)'>" + esc(label) + "</b> · " + people + " people · " + attempts
+      + " attempts · " + rate + "% ended in a meeting earned or a clean polite no</p>";
+  };
+  if (MODE === "supabase"){
+    const rows = (db.simSummary || []).filter(function(r){ return r.teamId === session.teamId; });
+    h += rows.length ? rows.map(function(r){
+      return line(r.level === "All" ? "Whole team" : r.level + " by " + r.channel, r.peopleCount, r.attempts, r.successes);
+    }).join("") : "<p>No team practice totals to show yet. Totals appear once at least three people on the team have practised.</p>";
+  } else {
+    const ids = teamPeople().map(function(p){ return p.id; });
+    const attempts = (db.simAttempts || []).filter(function(a){ return a.endingKind && ids.indexOf(a.personId) >= 0; });
+    const people = {};
+    attempts.forEach(function(a){ people[a.personId] = true; });
+    if (Object.keys(people).length >= 3){
+      h += line("Whole team", Object.keys(people).length, attempts.length, attempts.filter(simSuccess).length);
+      const groups = {};
+      attempts.forEach(function(a){
+        const k = a.level + " by " + a.channel;
+        if (!groups[k]) groups[k] = { people: {}, attempts: 0, wins: 0 };
+        groups[k].people[a.personId] = true; groups[k].attempts++;
+        if (simSuccess(a)) groups[k].wins++;
+      });
+      Object.keys(groups).sort().forEach(function(k){
+        const g = groups[k], n = Object.keys(g.people).length;
+        if (n >= 3) h += line(k, n, g.attempts, g.wins);
+      });
+    } else {
+      h += "<p>No team practice totals to show yet. Totals appear once at least three people on the team have practised.</p>";
+    }
+  }
+  h += '<p class="muted-note">Team totals only, and only for groups of three or more. Individual attempts, transcripts and journals live with the individual and their coach.</p></div>';
+  return h;
+}
+
 /* ---------------- SDR ---------------------------------------------------- */
 let sdrTab = "journey";
 function sdrGo(tab){ sdrTab = tab; renderSDR(); }
 function renderSDR(){
   const p = personById(session.personId);
   if (!p){ renderEntry(); return; }
-  const tabs = [ {id:"journey",label:"My Journey"}, {id:"focus",label:"My Focus"}, {id:"portfolio",label:"My Portfolio"}, {id:"activity",label:"Sessions, Tasks & Journal"}, {id:"assess",label:"Self-Assessment"}, {id:"heatmap",label:"My Heatmap Reflection"}, {id:"resources",label:"My Resources"}, {id:"settings",label:"Settings"} ];
+  const tabs = [ {id:"journey",label:"My Journey"}, {id:"focus",label:"My Focus"}, {id:"portfolio",label:"My Portfolio"}, {id:"practice",label:"Practice Room"}, {id:"activity",label:"Sessions, Tasks & Journal"}, {id:"assess",label:"Self-Assessment"}, {id:"heatmap",label:"My Heatmap Reflection"}, {id:"resources",label:"My Resources"}, {id:"settings",label:"Settings"} ];
   let html = spacebar(tabs, sdrTab, "sdrGo") + '<div class="card" style="text-align:center;"><h2 style="color:var(--white);">' + esc(p.name) + " " + lvlBadge(p) + "</h2><p>"
     + esc(cohortById(p.cohortId).name) + " · " + esc(stageOf(p).name) + " · journey " + journeyPct(p) + "%</p>"
     + '<div class="bar" style="max-width:520px;margin:8px auto;"><div style="width:' + journeyPct(p) + '%"></div></div>'
@@ -1013,6 +2878,7 @@ function renderSDR(){
   if (sdrTab === "journey") html += sdrJourney(p);
   if (sdrTab === "focus") html += sdrFocus(p);
   if (sdrTab === "portfolio") html += sdrPortfolio(p);
+  if (sdrTab === "practice") html += sdrPractice(p);
   if (sdrTab === "activity") html += sdrActivity(p);
   if (sdrTab === "assess") html += sdrAssess(p);
   if (sdrTab === "heatmap") html += sdrHeatmap(p);
